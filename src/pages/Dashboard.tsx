@@ -3,6 +3,7 @@ import { StatsCards } from "@/components/dashboard/StatsCards";
 import { PhotoUpload } from "@/components/dashboard/PhotoUpload";
 import { PhotoGallery } from "@/components/dashboard/PhotoGallery";
 import { ReferralCard } from "@/components/dashboard/ReferralCard";
+import { MonthlyResetInfo } from "@/components/dashboard/MonthlyResetInfo";
 import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
 import Header from "@/components/Header";
@@ -82,12 +83,18 @@ const Dashboard = () => {
             referralsMade={profile.referrals_made}
           />
 
-          {profile.plan === "free" && (
-            <ReferralCard
-              referralCode={profile.referral_code}
-              referralsMade={profile.referrals_made}
-            />
-          )}
+          <div className="grid gap-4 md:grid-cols-2">
+            {profile.plan === "free" && (
+              <ReferralCard
+                referralCode={profile.referral_code}
+                referralsMade={profile.referrals_made}
+              />
+            )}
+            
+            {profile.plan !== "unlimited" && (
+              <MonthlyResetInfo planRenewDate={profile.plan_renew_date} />
+            )}
+          </div>
 
           <div className="grid gap-8 lg:grid-cols-2">
             <PhotoUpload
