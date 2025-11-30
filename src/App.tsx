@@ -8,6 +8,9 @@ import Sobre from "./pages/Sobre";
 import Blog from "./pages/Blog";
 import Contato from "./pages/Contato";
 import NotFound from "./pages/NotFound";
+import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
+import PoderCoresFotografia from "./pages/blog/PoderCoresFotografia";
+import IluminacaoPerfeita from "./pages/blog/IluminacaoPerfeita";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +24,9 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/sobre" element={<Sobre />} />
           <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/fotografia-profissional-vendas" element={<FotografiaProfissionalVendas />} />
+          <Route path="/blog/poder-cores-fotografia" element={<PoderCoresFotografia />} />
+          <Route path="/blog/iluminacao-perfeita" element={<IluminacaoPerfeita />} />
           <Route path="/contato" element={<Contato />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

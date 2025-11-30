@@ -1,6 +1,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Calendar, Clock, User } from "lucide-react";
+import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
@@ -13,7 +15,8 @@ const Blog = () => {
       category: "Dicas de Vendas",
       date: "15 de Dezembro, 2024",
       readTime: "5 min",
-      author: "Ana Silva"
+      author: "Ana Silva",
+      slug: "fotografia-profissional-vendas"
     },
     {
       title: "O Poder das Cores na Fotografia Gastronômica",
@@ -22,7 +25,8 @@ const Blog = () => {
       category: "Fotografia",
       date: "10 de Dezembro, 2024",
       readTime: "7 min",
-      author: "Marina Costa"
+      author: "Marina Costa",
+      slug: "poder-cores-fotografia"
     },
     {
       title: "Iluminação Perfeita: O Segredo das Fotos Profissionais",
@@ -31,7 +35,8 @@ const Blog = () => {
       category: "Técnicas",
       date: "5 de Dezembro, 2024",
       readTime: "6 min",
-      author: "Ana Silva"
+      author: "Ana Silva",
+      slug: "iluminacao-perfeita"
     },
     {
       title: "IA na Fotografia: Como Funciona Nossa Tecnologia",
@@ -40,7 +45,8 @@ const Blog = () => {
       category: "Tecnologia",
       date: "1 de Dezembro, 2024",
       readTime: "8 min",
-      author: "Carlos Mendes"
+      author: "Carlos Mendes",
+      slug: "#"
     },
     {
       title: "Tendências de Food Styling para 2025",
@@ -49,7 +55,8 @@ const Blog = () => {
       category: "Tendências",
       date: "25 de Novembro, 2024",
       readTime: "5 min",
-      author: "Marina Costa"
+      author: "Marina Costa",
+      slug: "#"
     },
     {
       title: "Otimizando Seu Cardápio Digital para Delivery",
@@ -58,7 +65,8 @@ const Blog = () => {
       category: "Delivery",
       date: "20 de Novembro, 2024",
       readTime: "6 min",
-      author: "Pedro Santos"
+      author: "Pedro Santos",
+      slug: "#"
     }
   ];
 
@@ -93,7 +101,7 @@ const Blog = () => {
                 <Badge className="w-fit mb-4">{posts[0].category}</Badge>
                 <h2 className="text-3xl font-bold mb-4">{posts[0].title}</h2>
                 <p className="text-muted-foreground mb-6 text-lg">{posts[0].excerpt}</p>
-                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4" />
                     <span>{posts[0].author}</span>
@@ -107,6 +115,9 @@ const Blog = () => {
                     <span>{posts[0].readTime} de leitura</span>
                   </div>
                 </div>
+                <Link to={`/blog/${posts[0].slug}`}>
+                  <Button size="lg">Ler Artigo Completo</Button>
+                </Link>
               </CardContent>
             </div>
           </Card>
@@ -120,32 +131,34 @@ const Blog = () => {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {posts.slice(1).map((post, index) => (
               <Card key={index} className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-shadow">
-                <div className="aspect-video overflow-hidden">
-                  <img 
-                    src={post.image} 
-                    alt={post.title}
-                    className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
-                  />
-                </div>
-                <CardContent className="p-6">
-                  <Badge className="mb-3">{post.category}</Badge>
-                  <h3 className="text-xl font-bold mb-3 line-clamp-2">{post.title}</h3>
-                  <p className="text-muted-foreground mb-4 line-clamp-3">{post.excerpt}</p>
-                  <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <User className="w-3 h-3" />
-                      <span>{post.author}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      <span>{post.date}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      <span>{post.readTime}</span>
-                    </div>
+                <Link to={post.slug !== "#" ? `/blog/${post.slug}` : "#"} className="block">
+                  <div className="aspect-video overflow-hidden">
+                    <img 
+                      src={post.image} 
+                      alt={post.title}
+                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                    />
                   </div>
-                </CardContent>
+                  <CardContent className="p-6">
+                    <Badge className="mb-3">{post.category}</Badge>
+                    <h3 className="text-xl font-bold mb-3 line-clamp-2">{post.title}</h3>
+                    <p className="text-muted-foreground mb-4 line-clamp-3">{post.excerpt}</p>
+                    <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <User className="w-3 h-3" />
+                        <span>{post.author}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        <span>{post.date}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>{post.readTime}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Link>
               </Card>
             ))}
           </div>
