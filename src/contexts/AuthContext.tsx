@@ -34,6 +34,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        
+        // Check subscription status after auth changes
+        if (session?.user) {
+          setTimeout(() => {
+            supabase.functions.invoke("check-subscription", {
+              headers: {
+                Authorization: `Bearer ${session.access_token}`,
+              },
+            }).catch(err => console.error("Error checking subscription:", err));
+          }, 0);
+        }
       }
     );
 
@@ -42,6 +53,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      // Check subscription for existing session
+      if (session?.user) {
+        setTimeout(() => {
+          supabase.functions.invoke("check-subscription", {
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          }).catch(err => console.error("Error checking subscription:", err));
+        }, 0);
+      }
     });
 
     return () => subscription.unsubscribe();

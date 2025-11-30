@@ -1,15 +1,67 @@
-import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity, Loader2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { useState } from "react";
+
+const PRICE_IDS: Record<string, string> = {
+  starter: "price_1SZHhvG41LcApAexEEA6LARA",
+  pro: "price_1SZHiSG41LcApAexJ61P0TKx",
+  unlimited: "price_1SZHihG41LcApAexlzpoorez",
+};
 
 const Planos = () => {
+  const { user, session } = useAuth();
+  const navigate = useNavigate();
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
+
+  const handleCheckout = async (planId: string) => {
+    if (!user) {
+      toast.error("Você precisa estar logado para assinar");
+      navigate("/auth");
+      return;
+    }
+
+    if (!session) {
+      toast.error("Sessão inválida");
+      return;
+    }
+
+    setLoadingPlan(planId);
+
+    try {
+      const priceId = PRICE_IDS[planId];
+      
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId },
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (error) {
+      console.error("Error creating checkout:", error);
+      toast.error("Erro ao criar checkout");
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
   const plans = [
     {
+      id: "free",
       name: "Free",
       price: "Grátis",
       priceValue: 0,
@@ -23,6 +75,7 @@ const Planos = () => {
       popular: false,
     },
     {
+      id: "starter",
       name: "Starter",
       price: "R$ 14,90",
       priceValue: 14.9,
@@ -37,6 +90,7 @@ const Planos = () => {
       popular: false,
     },
     {
+      id: "pro",
       name: "Pro",
       price: "R$ 24,90",
       priceValue: 24.9,
@@ -51,6 +105,7 @@ const Planos = () => {
       popular: true,
     },
     {
+      id: "unlimited",
       name: "Ilimitado",
       price: "R$ 59,90",
       priceValue: 59.9,
@@ -142,13 +197,31 @@ const Planos = () => {
                 </CardContent>
 
                 <CardFooter>
-                  <Button 
-                    className="w-full"
-                    variant={plan.popular ? "default" : "outline"}
-                    asChild
-                  >
-                    <Link to="/auth">{plan.cta}</Link>
-                  </Button>
+                  {plan.id === "free" ? (
+                    <Button 
+                      className="w-full"
+                      variant="outline"
+                      asChild
+                    >
+                      <Link to="/auth">{plan.cta}</Link>
+                    </Button>
+                  ) : (
+                    <Button 
+                      className="w-full"
+                      variant={plan.popular ? "default" : "outline"}
+                      onClick={() => handleCheckout(plan.id)}
+                      disabled={loadingPlan === plan.id}
+                    >
+                      {loadingPlan === plan.id ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Processando...
+                        </>
+                      ) : (
+                        plan.cta
+                      )}
+                    </Button>
+                  )}
                 </CardFooter>
               </Card>
             ))}
