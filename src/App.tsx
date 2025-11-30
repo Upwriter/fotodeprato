@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Sobre from "./pages/Sobre";
 import Blog from "./pages/Blog";
+import Planos from "./pages/Planos";
 import Contato from "./pages/Contato";
 import NotFound from "./pages/NotFound";
 import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/blog/iluminacao-perfeita" element={<IluminacaoPerfeita />} />
           <Route path="/blog/menu-digital-delivery" element={<MenuDigitalDelivery />} />
           <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
+          <Route path="/planos" element={<Planos />} />
           <Route path="/contato" element={<Contato />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

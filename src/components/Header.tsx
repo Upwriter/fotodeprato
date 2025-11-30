@@ -11,6 +11,7 @@ const Header = () => {
     { to: "/", label: "Início" },
     { to: "/sobre", label: "Sobre Nós" },
     { to: "/blog", label: "Blog" },
+    { to: "/planos", label: "Planos" },
     { to: "/contato", label: "Contato" },
   ];
 

@@ -1,0 +1,187 @@
+import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+
+const Planos = () => {
+  const plans = [
+    {
+      name: "Free",
+      price: "Grátis",
+      priceValue: 0,
+      photos: "2 fotos/mês",
+      features: [
+        { icon: Download, text: "Download das fotos" },
+        { icon: Users, text: "Referral: +1 foto por indicação" },
+        { icon: Check, text: "Máximo de 3 referrals" },
+      ],
+      cta: "Começar Grátis",
+      popular: false,
+    },
+    {
+      name: "Starter",
+      price: "R$ 14,90",
+      priceValue: 14.9,
+      period: "/mês",
+      photos: "10 fotos/mês",
+      features: [
+        { icon: Check, text: "Tudo do plano Free" },
+        { icon: Download, text: "Download das fotos" },
+        { icon: ImagePlus, text: "10 fotos do cardápio" },
+      ],
+      cta: "Assinar Starter",
+      popular: false,
+    },
+    {
+      name: "Pro",
+      price: "R$ 24,90",
+      priceValue: 24.9,
+      period: "/mês",
+      photos: "20 fotos/mês",
+      features: [
+        { icon: Check, text: "Tudo do plano Starter" },
+        { icon: Sparkles, text: "Mudar o fundo da foto" },
+        { icon: ImagePlus, text: "20 fotos do cardápio" },
+      ],
+      cta: "Assinar Pro",
+      popular: true,
+    },
+    {
+      name: "Ilimitado",
+      price: "R$ 49,90",
+      priceValue: 49.9,
+      period: "/mês",
+      photos: "Fotos ilimitadas",
+      features: [
+        { icon: Check, text: "Tudo do plano Pro" },
+        { icon: Infinity, text: "Fotos ilimitadas" },
+        { icon: Instagram, text: "Foto para Instagram" },
+        { icon: Sparkles, text: "Legenda pronta" },
+      ],
+      cta: "Assinar Ilimitado",
+      popular: false,
+    },
+  ];
+
+  const faqs = [
+    {
+      question: "Posso cancelar minha assinatura a qualquer momento?",
+      answer: "Sim! Você pode cancelar sua assinatura quando quiser, sem multas ou taxas de cancelamento. Seu plano permanecerá ativo até o final do período pago.",
+    },
+    {
+      question: "Como funciona o sistema de indicação (referral) no plano Free?",
+      answer: "No plano Free, você pode indicar amigos e ganhar +1 foto adicional por mês para cada indicação bem-sucedida. O limite é de 3 indicações durante toda a vida útil da sua conta, totalizando até 5 fotos/mês (2 base + 3 referrals).",
+    },
+    {
+      question: "O que acontece se eu atingir o limite de fotos do meu plano?",
+      answer: "Se você atingir o limite mensal de fotos, precisará aguardar até o próximo ciclo de renovação ou fazer upgrade para um plano superior para continuar criando fotos.",
+    },
+    {
+      question: "Posso fazer upgrade ou downgrade de plano?",
+      answer: "Sim! Você pode fazer upgrade a qualquer momento e as mudanças serão aplicadas imediatamente. Para downgrade, as alterações entrarão em vigor no próximo ciclo de cobrança.",
+    },
+    {
+      question: "Como funciona a função de foto para Instagram?",
+      answer: "No plano Ilimitado, além da foto do cardápio, geramos automaticamente uma versão otimizada para Instagram com legendas prontas para você postar imediatamente nas suas redes sociais.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <section className="container mx-auto px-4 py-16 md:py-24">
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              Escolha o Plano Ideal para Seu Restaurante
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Transforme as fotos do seu cardápio com inteligência artificial e atraia mais clientes
+            </p>
+          </div>
+
+          {/* Plans Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            {plans.map((plan) => (
+              <Card 
+                key={plan.name} 
+                className={`relative transition-all duration-300 hover:scale-105 hover:shadow-lg ${
+                  plan.popular ? 'border-primary shadow-xl' : ''
+                }`}
+              >
+                {plan.popular && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground">
+                    Mais Popular
+                  </Badge>
+                )}
+                
+                <CardHeader className="text-center pb-4">
+                  <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
+                  <div className="mb-2">
+                    <span className="text-4xl font-bold text-primary">{plan.price}</span>
+                    {plan.period && <span className="text-muted-foreground">{plan.period}</span>}
+                  </div>
+                  <CardDescription className="font-semibold text-base">
+                    {plan.photos}
+                  </CardDescription>
+                </CardHeader>
+
+                <CardContent className="space-y-3">
+                  {plan.features.map((feature, index) => (
+                    <div key={index} className="flex items-start gap-2">
+                      <feature.icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                      <span className="text-sm">{feature.text}</span>
+                    </div>
+                  ))}
+                </CardContent>
+
+                <CardFooter>
+                  <Button 
+                    className="w-full"
+                    variant={plan.popular ? "default" : "outline"}
+                  >
+                    {plan.cta}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+
+          {/* FAQ Section */}
+          <div className="max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold text-center mb-8">Perguntas Frequentes</h2>
+            <Accordion type="single" collapsible className="w-full">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={index} value={`item-${index}`}>
+                  <AccordionTrigger className="text-left">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-muted-foreground">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+
+          {/* CTA Final */}
+          <div className="text-center mt-16">
+            <h3 className="text-2xl font-bold mb-4">Pronto para transformar suas fotos?</h3>
+            <Button size="lg" className="text-lg px-8">
+              Comece Grátis Agora
+            </Button>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Planos;
