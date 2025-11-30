@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -227,6 +228,124 @@ const Index = () => {
                 <p className="text-muted-foreground">{step.description}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Planos Para Todos os Tamanhos</h2>
+            <p className="text-xl text-muted-foreground">
+              Escolha o plano ideal para o seu restaurante
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            <Card className="relative border-2 hover:shadow-xl transition-shadow">
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold mb-2">Free</h3>
+                  <div className="mb-4">
+                    <span className="text-4xl font-bold">Grátis</span>
+                  </div>
+                  <p className="text-muted-foreground font-semibold">2 fotos/mês</p>
+                </div>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Download das fotos
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Referral: +1 foto
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="relative border-2 hover:shadow-xl transition-shadow">
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold mb-2">Starter</h3>
+                  <div className="mb-4">
+                    <span className="text-4xl font-bold text-primary">R$ 14,90</span>
+                    <span className="text-muted-foreground">/mês</span>
+                  </div>
+                  <p className="text-muted-foreground font-semibold">10 fotos/mês</p>
+                </div>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Tudo do Free
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    10 fotos do cardápio
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="relative border-2 border-primary shadow-xl">
+              <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary">
+                Mais Popular
+              </Badge>
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold mb-2">Pro</h3>
+                  <div className="mb-4">
+                    <span className="text-4xl font-bold text-primary">R$ 24,90</span>
+                    <span className="text-muted-foreground">/mês</span>
+                  </div>
+                  <p className="text-muted-foreground font-semibold">20 fotos/mês</p>
+                </div>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Tudo do Starter
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Mudar fundo da foto
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="relative border-2 hover:shadow-xl transition-shadow">
+              <CardContent className="pt-6">
+                <div className="text-center mb-6">
+                  <h3 className="text-2xl font-bold mb-2">Ilimitado</h3>
+                  <div className="mb-4">
+                    <span className="text-4xl font-bold text-primary">R$ 49,90</span>
+                    <span className="text-muted-foreground">/mês</span>
+                  </div>
+                  <p className="text-muted-foreground font-semibold">Fotos ilimitadas</p>
+                </div>
+                <ul className="space-y-3 mb-6">
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Tudo do Pro
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Foto para Instagram
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Legenda pronta
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="text-center">
+            <Button size="lg" asChild className="text-lg">
+              <Link to="/planos">
+                Ver Todos os Planos <ArrowRight className="ml-2" />
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
