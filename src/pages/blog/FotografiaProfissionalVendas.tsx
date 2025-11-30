@@ -1,4 +1,4 @@
-import { Calendar, Clock, User, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
@@ -165,6 +165,25 @@ const FotografiaProfissionalVendas = () => {
               Se você ainda não tem fotos profissionais do seu cardápio, está literalmente 
               deixando dinheiro na mesa. É hora de transformar suas imagens - e suas vendas.
             </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="mt-16 p-8 bg-gradient-to-r from-primary to-secondary rounded-2xl text-primary-foreground">
+            <div className="text-center">
+              <h3 className="text-3xl font-bold mb-4">
+                Pronto Para Transformar Suas Fotos de Cardápio?
+              </h3>
+              <p className="text-xl mb-6 opacity-90">
+                Use nossa IA especializada para otimizar suas fotos em minutos. 
+                Sem alterar os ingredientes, apenas melhorando a qualidade visual.
+              </p>
+              <Link to="/">
+                <Button size="lg" variant="secondary" className="text-lg">
+                  Começar Gratuitamente
+                  <ArrowRight className="ml-2" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </article>
