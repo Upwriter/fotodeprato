@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { Mail, MessageCircle, MapPin, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -42,10 +42,10 @@ const Contato = () => {
       link: "mailto:contato@fotodeprato.com.br"
     },
     {
-      icon: Phone,
-      title: "Telefone",
-      value: "+55 (11) 98765-4321",
-      link: "tel:+5511987654321"
+      icon: MessageCircle,
+      title: "WhatsApp",
+      value: "(11) 92163-0305",
+      link: "https://wa.me/5511921630305"
     },
     {
       icon: MapPin,
