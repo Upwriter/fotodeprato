@@ -14,6 +14,10 @@ export default {
     },
     extend: {
       colors: {
+        'tomato-red': 'hsl(var(--tomato-red))',
+        'leaf-green': 'hsl(var(--leaf-green))',
+        'clean-white': 'hsl(var(--clean-white))',
+        'dark-gray': 'hsl(var(--dark-gray))',
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
