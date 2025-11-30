@@ -50,6 +50,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link to="/planos" className="text-muted-foreground hover:text-primary transition-colors">
+                  Planos
+                </Link>
+              </li>
+              <li>
                 <Link to="/contato" className="text-muted-foreground hover:text-primary transition-colors">
                   Contato
                 </Link>
