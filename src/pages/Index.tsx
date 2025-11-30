@@ -318,7 +318,7 @@ const Index = () => {
                 <div className="text-center mb-6">
                   <h3 className="text-2xl font-bold mb-2">Ilimitado</h3>
                   <div className="mb-4">
-                    <span className="text-4xl font-bold text-primary">R$ 49,90</span>
+                    <span className="text-4xl font-bold text-primary">R$ 59,90</span>
                     <span className="text-muted-foreground">/mês</span>
                   </div>
                   <p className="text-muted-foreground font-semibold">Fotos ilimitadas</p>

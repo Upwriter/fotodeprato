@@ -51,8 +51,8 @@ const Planos = () => {
     },
     {
       name: "Ilimitado",
-      price: "R$ 49,90",
-      priceValue: 49.9,
+      price: "R$ 59,90",
+      priceValue: 59.9,
       period: "/mês",
       photos: "Fotos ilimitadas",
       features: [
