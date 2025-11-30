@@ -86,7 +86,7 @@ const Index = () => {
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button size="lg" asChild className="text-lg">
-                  <Link to="/app">
+                  <Link to="/auth">
                     Começar Agora <ArrowRight className="ml-2" />
                   </Link>
                 </Button>
@@ -346,6 +346,9 @@ const Index = () => {
                 Ver Todos os Planos <ArrowRight className="ml-2" />
               </Link>
             </Button>
+            <p className="text-sm text-muted-foreground mt-4">
+              Comece com o plano Free - sem cartão de crédito
+            </p>
           </div>
         </div>
       </section>
@@ -361,7 +364,7 @@ const Index = () => {
             e aumentaram suas vendas com Foto de Prato.
           </p>
           <Button size="lg" variant="secondary" asChild className="text-lg">
-            <Link to="/app">
+            <Link to="/auth">
               Começar Gratuitamente <ArrowRight className="ml-2" />
             </Link>
           </Button>

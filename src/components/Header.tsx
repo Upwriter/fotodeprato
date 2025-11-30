@@ -1,11 +1,34 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Menu, X, User, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import logo from "@/assets/logo.png";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    toast({
+      title: "Logout realizado",
+      description: "Até logo!",
+    });
+    navigate("/");
+  };
 
   const navLinks = [
     { to: "/", label: "Início" },
@@ -34,9 +57,35 @@ const Header = () => {
                 {link.label}
               </Link>
             ))}
-            <Button variant="default" size="lg" asChild>
-              <Link to="/app">Começar Agora</Link>
-            </Button>
+            
+            {!loading && (
+              user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="lg">
+                      <User className="mr-2 h-4 w-4" />
+                      Minha Conta
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate("/dashboard")}>
+                      <User className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={handleLogout}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Sair
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button variant="default" size="lg" asChild>
+                  <Link to="/auth">Entrar</Link>
+                </Button>
+              )
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -62,11 +111,29 @@ const Header = () => {
                 {link.label}
               </Link>
             ))}
-            <Button variant="default" size="lg" asChild className="w-full">
-              <Link to="/app" onClick={() => setIsMenuOpen(false)}>
-                Começar Agora
-              </Link>
-            </Button>
+            
+            {!loading && (
+              user ? (
+                <>
+                  <Button variant="outline" size="lg" asChild className="w-full">
+                    <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                      <User className="mr-2 h-4 w-4" />
+                      Dashboard
+                    </Link>
+                  </Button>
+                  <Button variant="destructive" size="lg" onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="w-full">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sair
+                  </Button>
+                </>
+              ) : (
+                <Button variant="default" size="lg" asChild className="w-full">
+                  <Link to="/auth" onClick={() => setIsMenuOpen(false)}>
+                    Entrar
+                  </Link>
+                </Button>
+              )
+            )}
           </div>
         )}
       </nav>

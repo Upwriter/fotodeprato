@@ -3,11 +3,13 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
 import Index from "./pages/Index";
 import Sobre from "./pages/Sobre";
 import Blog from "./pages/Blog";
 import Planos from "./pages/Planos";
 import Contato from "./pages/Contato";
+import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
 import PoderCoresFotografia from "./pages/blog/PoderCoresFotografia";
@@ -23,20 +25,23 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/sobre" element={<Sobre />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/fotografia-profissional-vendas" element={<FotografiaProfissionalVendas />} />
-          <Route path="/blog/poder-cores-fotografia" element={<PoderCoresFotografia />} />
-          <Route path="/blog/iluminacao-perfeita" element={<IluminacaoPerfeita />} />
-          <Route path="/blog/menu-digital-delivery" element={<MenuDigitalDelivery />} />
-          <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
-          <Route path="/planos" element={<Planos />} />
-          <Route path="/contato" element={<Contato />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/sobre" element={<Sobre />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/fotografia-profissional-vendas" element={<FotografiaProfissionalVendas />} />
+            <Route path="/blog/poder-cores-fotografia" element={<PoderCoresFotografia />} />
+            <Route path="/blog/iluminacao-perfeita" element={<IluminacaoPerfeita />} />
+            <Route path="/blog/menu-digital-delivery" element={<MenuDigitalDelivery />} />
+            <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
+            <Route path="/planos" element={<Planos />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/contato" element={<Contato />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
