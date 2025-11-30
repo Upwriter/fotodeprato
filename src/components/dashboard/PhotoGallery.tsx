@@ -1,0 +1,171 @@
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle } from "lucide-react";
+import { PhotoModal } from "./PhotoModal";
+
+interface Photo {
+  id: string;
+  original_url: string;
+  optimized_url: string | null;
+  dish_name: string | null;
+  status: string;
+  created_at: string;
+  processing_error: string | null;
+}
+
+interface PhotoGalleryProps {
+  photos: Photo[];
+  onDelete: (photoId: string) => void;
+  isDeleting: boolean;
+}
+
+const StatusBadge = ({ status, error }: { status: string; error: string | null }) => {
+  if (status === "completed") {
+    return (
+      <Badge variant="default" className="bg-secondary">
+        <CheckCircle className="h-3 w-3 mr-1" />
+        Concluído
+      </Badge>
+    );
+  }
+  if (status === "processing") {
+    return (
+      <Badge variant="secondary">
+        <Clock className="h-3 w-3 mr-1" />
+        Processando...
+      </Badge>
+    );
+  }
+  if (status === "failed") {
+    return (
+      <Badge variant="destructive">
+        <XCircle className="h-3 w-3 mr-1" />
+        Falhou
+      </Badge>
+    );
+  }
+  return (
+    <Badge variant="outline">
+      <Clock className="h-3 w-3 mr-1" />
+      Aguardando
+    </Badge>
+  );
+};
+
+export const PhotoGallery = ({ photos, onDelete, isDeleting }: PhotoGalleryProps) => {
+  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+
+  const handleDownload = async (url: string, fileName: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error("Error downloading image:", error);
+    }
+  };
+
+  if (photos.length === 0) {
+    return (
+      <Card className="shadow-card">
+        <CardContent className="p-12 text-center">
+          <ImageIcon className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
+          <h3 className="text-xl font-semibold text-foreground mb-2">
+            Nenhuma foto ainda
+          </h3>
+          <p className="text-muted-foreground">
+            Envie sua primeira foto para começar a otimizar suas imagens
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle>Suas Fotos Otimizadas</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {photos.map((photo) => (
+              <div
+                key={photo.id}
+                className="group relative rounded-lg overflow-hidden border border-border bg-card cursor-pointer"
+                onClick={() => setSelectedPhoto(photo)}
+              >
+                <div className="aspect-square">
+                  <img
+                    src={photo.optimized_url || photo.original_url}
+                    alt={photo.dish_name || "Prato"}
+                    className="w-full h-full object-cover transition-transform group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <h4 className="font-medium text-sm text-foreground line-clamp-1">
+                      {photo.dish_name || "Sem nome"}
+                    </h4>
+                    <StatusBadge status={photo.status} error={photo.processing_error} />
+                  </div>
+                  {photo.status === "completed" && photo.optimized_url && (
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(
+                            photo.optimized_url!,
+                            `${photo.dish_name || "foto"}-otimizada.jpg`
+                          );
+                        }}
+                      >
+                        <Download className="h-3 w-3 mr-1" />
+                        Baixar
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete(photo.id);
+                        }}
+                        disabled={isDeleting}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
+                  {photo.status === "failed" && photo.processing_error && (
+                    <p className="text-xs text-destructive">{photo.processing_error}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {selectedPhoto && (
+        <PhotoModal
+          photo={selectedPhoto}
+          isOpen={!!selectedPhoto}
+          onClose={() => setSelectedPhoto(null)}
+          onDownload={handleDownload}
+        />
+      )}
+    </>
+  );
+};
