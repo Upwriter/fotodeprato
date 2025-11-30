@@ -19,6 +19,7 @@ interface PhotoGalleryProps {
   photos: Photo[];
   onDelete: (photoId: string) => void;
   isDeleting: boolean;
+  userPlan?: string;
 }
 
 const StatusBadge = ({ status, error }: { status: string; error: string | null }) => {
@@ -54,7 +55,7 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
   );
 };
 
-export const PhotoGallery = ({ photos, onDelete, isDeleting }: PhotoGalleryProps) => {
+export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGalleryProps) => {
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
   const handleDownload = async (url: string, fileName: string) => {
@@ -159,12 +160,13 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting }: PhotoGalleryProps
       </Card>
 
       {selectedPhoto && (
-        <PhotoModal
-          photo={selectedPhoto}
-          isOpen={!!selectedPhoto}
-          onClose={() => setSelectedPhoto(null)}
-          onDownload={handleDownload}
-        />
+      <PhotoModal
+        photo={selectedPhoto}
+        isOpen={!!selectedPhoto}
+        onClose={() => setSelectedPhoto(null)}
+        onDownload={handleDownload}
+        userPlan={userPlan}
+      />
       )}
     </>
   );

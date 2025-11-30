@@ -3,6 +3,12 @@ project_id = "ckayvpgwtevhdzeoljdc"
 [functions.optimize-photo]
 verify_jwt = true
 
+[functions.generate-instagram-captions]
+verify_jwt = true
+
+[functions.optimize-for-instagram]
+verify_jwt = true
+
 [functions.create-checkout]
 verify_jwt = true
 
