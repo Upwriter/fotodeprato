@@ -11,6 +11,8 @@ import NotFound from "./pages/NotFound";
 import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
 import PoderCoresFotografia from "./pages/blog/PoderCoresFotografia";
 import IluminacaoPerfeita from "./pages/blog/IluminacaoPerfeita";
+import MenuDigitalDelivery from "./pages/blog/MenuDigitalDelivery";
+import InstagramParaRestaurantes from "./pages/blog/InstagramParaRestaurantes";
 
 const queryClient = new QueryClient();
 
@@ -27,6 +29,8 @@ const App = () => (
           <Route path="/blog/fotografia-profissional-vendas" element={<FotografiaProfissionalVendas />} />
           <Route path="/blog/poder-cores-fotografia" element={<PoderCoresFotografia />} />
           <Route path="/blog/iluminacao-perfeita" element={<IluminacaoPerfeita />} />
+          <Route path="/blog/menu-digital-delivery" element={<MenuDigitalDelivery />} />
+          <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
           <Route path="/contato" element={<Contato />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

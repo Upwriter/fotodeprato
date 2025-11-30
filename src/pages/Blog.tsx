@@ -1,12 +1,17 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, User } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Calendar, Clock, User, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { useState, useMemo } from "react";
 
 const Blog = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
   const posts = [
     {
       title: "Como a Fotografia Profissional Aumenta Vendas em Restaurantes",
@@ -66,9 +71,33 @@ const Blog = () => {
       date: "20 de Novembro, 2024",
       readTime: "6 min",
       author: "Pedro Santos",
-      slug: "#"
+      slug: "menu-digital-delivery"
+    },
+    {
+      title: "Instagram para Restaurantes: Guia Completo 2024",
+      excerpt: "Estratégias práticas para transformar seu Instagram em uma máquina de vendas para seu restaurante.",
+      image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=500&fit=crop",
+      category: "Redes Sociais",
+      date: "18 de Novembro, 2024",
+      readTime: "8 min",
+      author: "Marina Costa",
+      slug: "instagram-para-restaurantes"
     }
   ];
+
+  const categories = useMemo(() => {
+    const uniqueCategories = Array.from(new Set(posts.map(post => post.category)));
+    return uniqueCategories;
+  }, [posts]);
+
+  const filteredPosts = useMemo(() => {
+    return posts.filter(post => {
+      const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          post.excerpt.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = !selectedCategory || post.category === selectedCategory;
+      return matchesSearch && matchesCategory;
+    });
+  }, [posts, searchTerm, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -85,51 +114,96 @@ const Blog = () => {
         </div>
       </section>
 
-      {/* Featured Post */}
-      <section className="pb-20 px-4">
+      {/* Search and Filters */}
+      <section className="pb-12 px-4">
         <div className="container mx-auto">
-          <Card className="overflow-hidden border-none shadow-2xl">
-            <div className="grid md:grid-cols-2">
-              <div className="aspect-[4/3] md:aspect-auto">
-                <img 
-                  src={posts[0].image} 
-                  alt={posts[0].title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <CardContent className="p-8 flex flex-col justify-center">
-                <Badge className="w-fit mb-4">{posts[0].category}</Badge>
-                <h2 className="text-3xl font-bold mb-4">{posts[0].title}</h2>
-                <p className="text-muted-foreground mb-6 text-lg">{posts[0].excerpt}</p>
-                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
-                  <div className="flex items-center gap-2">
-                    <User className="w-4 h-4" />
-                    <span>{posts[0].author}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4" />
-                    <span>{posts[0].date}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4" />
-                    <span>{posts[0].readTime} de leitura</span>
-                  </div>
-                </div>
-                <Link to={`/blog/${posts[0].slug}`}>
-                  <Button size="lg">Ler Artigo Completo</Button>
-                </Link>
-              </CardContent>
+          <div className="flex flex-col md:flex-row gap-4 mb-8">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <Input
+                type="text"
+                placeholder="Buscar artigos..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
             </div>
-          </Card>
+          </div>
+          
+          <div className="flex flex-wrap gap-2">
+            <Badge
+              variant={selectedCategory === null ? "default" : "outline"}
+              className="cursor-pointer"
+              onClick={() => setSelectedCategory(null)}
+            >
+              Todos
+            </Badge>
+            {categories.map((category) => (
+              <Badge
+                key={category}
+                variant={selectedCategory === category ? "default" : "outline"}
+                className="cursor-pointer"
+                onClick={() => setSelectedCategory(category)}
+              >
+                {category}
+              </Badge>
+            ))}
+          </div>
         </div>
       </section>
+
+      {/* Featured Post */}
+      {filteredPosts.length > 0 && (
+        <section className="pb-20 px-4">
+          <div className="container mx-auto">
+            <Card className="overflow-hidden border-none shadow-2xl">
+              <div className="grid md:grid-cols-2">
+                <div className="aspect-[4/3] md:aspect-auto">
+                  <img 
+                    src={filteredPosts[0].image} 
+                    alt={filteredPosts[0].title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <CardContent className="p-8 flex flex-col justify-center">
+                  <Badge className="w-fit mb-4">{filteredPosts[0].category}</Badge>
+                  <h2 className="text-3xl font-bold mb-4">{filteredPosts[0].title}</h2>
+                  <p className="text-muted-foreground mb-6 text-lg">{filteredPosts[0].excerpt}</p>
+                  <div className="flex flex-wrap gap-4 text-sm text-muted-foreground mb-6">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4" />
+                      <span>{filteredPosts[0].author}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span>{filteredPosts[0].date}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      <span>{filteredPosts[0].readTime} de leitura</span>
+                    </div>
+                  </div>
+                  <Link to={`/blog/${filteredPosts[0].slug}`}>
+                    <Button size="lg">Ler Artigo Completo</Button>
+                  </Link>
+                </CardContent>
+              </div>
+            </Card>
+          </div>
+        </section>
+      )}
 
       {/* Blog Grid */}
       <section className="pb-20 px-4">
         <div className="container mx-auto">
-          <h2 className="text-3xl font-bold mb-8">Artigos Recentes</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {posts.slice(1).map((post, index) => (
+          <h2 className="text-3xl font-bold mb-8">
+            {filteredPosts.length === 0 ? "Nenhum artigo encontrado" : 
+             filteredPosts.length === posts.length ? "Artigos Recentes" : 
+             `${filteredPosts.length} artigo${filteredPosts.length > 1 ? 's' : ''} encontrado${filteredPosts.length > 1 ? 's' : ''}`}
+          </h2>
+          {filteredPosts.length > 0 && (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredPosts.slice(1).map((post, index) => (
               <Card key={index} className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-shadow">
                 <Link to={post.slug !== "#" ? `/blog/${post.slug}` : "#"} className="block">
                   <div className="aspect-video overflow-hidden">
@@ -160,8 +234,9 @@ const Blog = () => {
                   </CardContent>
                 </Link>
               </Card>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
