@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { PhotoModal } from "./PhotoModal";
+import { PhotoProcessingLoader } from "./PhotoProcessingLoader";
 
 interface Photo {
   id: string;
@@ -112,12 +113,7 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                   />
                   {photo.status === "processing" && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm">
-                      <div className="text-center text-white">
-                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
-                        <p className="text-sm font-medium">Otimizando com IA...</p>
-                      </div>
-                    </div>
+                    <PhotoProcessingLoader dishName={photo.dish_name || undefined} />
                   )}
                 </div>
                 <div className="p-3 space-y-2">
