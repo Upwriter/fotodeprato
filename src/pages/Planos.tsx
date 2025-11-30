@@ -1,4 +1,5 @@
 import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -144,8 +145,9 @@ const Planos = () => {
                   <Button 
                     className="w-full"
                     variant={plan.popular ? "default" : "outline"}
+                    asChild
                   >
-                    {plan.cta}
+                    <Link to="/auth">{plan.cta}</Link>
                   </Button>
                 </CardFooter>
               </Card>
@@ -172,8 +174,8 @@ const Planos = () => {
           {/* CTA Final */}
           <div className="text-center mt-16">
             <h3 className="text-2xl font-bold mb-4">Pronto para transformar suas fotos?</h3>
-            <Button size="lg" className="text-lg px-8">
-              Comece Grátis Agora
+            <Button size="lg" className="text-lg px-8" asChild>
+              <Link to="/auth">Comece Grátis Agora</Link>
             </Button>
           </div>
         </section>
