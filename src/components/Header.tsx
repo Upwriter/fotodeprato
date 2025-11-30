@@ -74,6 +74,10 @@ const Header = () => {
                       <User className="mr-2 h-4 w-4" />
                       Dashboard
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/perfil")}>
+                      <User className="mr-2 h-4 w-4" />
+                      Perfil
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleLogout}>
                       <LogOut className="mr-2 h-4 w-4" />
                       Sair
@@ -119,6 +123,12 @@ const Header = () => {
                     <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
                       <User className="mr-2 h-4 w-4" />
                       Dashboard
+                    </Link>
+                  </Button>
+                  <Button variant="outline" size="lg" asChild className="w-full">
+                    <Link to="/perfil" onClick={() => setIsMenuOpen(false)}>
+                      <User className="mr-2 h-4 w-4" />
+                      Perfil
                     </Link>
                   </Button>
                   <Button variant="destructive" size="lg" onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="w-full">

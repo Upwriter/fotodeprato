@@ -13,6 +13,7 @@ import Contato from "./pages/Contato";
 import Auth from "./pages/Auth";
 import Referral from "./pages/Referral";
 import Dashboard from "./pages/Dashboard";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
 import PoderCoresFotografia from "./pages/blog/PoderCoresFotografia";
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="/referral/:code" element={<Referral />} />
             <Route path="/contato" element={<Contato />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/perfil" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
