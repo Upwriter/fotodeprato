@@ -5,7 +5,8 @@ import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight } from "lu
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import heroFood from "@/assets/hero-food.jpg";
-import beforeAfter from "@/assets/before-after.jpg";
+import beforeImage from "@/assets/before.jpg";
+import afterImage from "@/assets/after.jpg";
 
 const Index = () => {
   const benefits = [
@@ -119,12 +120,33 @@ const Index = () => {
               A mesma foto, transformada por nossa IA especializada
             </p>
           </div>
-          <div className="max-w-4xl mx-auto">
-            <img 
-              src={beforeAfter} 
-              alt="Comparação antes e depois de otimização de foto" 
-              className="w-full rounded-2xl shadow-2xl"
-            />
+          <div className="max-w-6xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8">
+              <div className="space-y-4">
+                <div className="relative">
+                  <img 
+                    src={beforeImage} 
+                    alt="Foto antes da otimização" 
+                    className="w-full rounded-2xl shadow-2xl"
+                  />
+                  <div className="absolute top-4 left-4 bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-bold">
+                    ANTES
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div className="relative">
+                  <img 
+                    src={afterImage} 
+                    alt="Foto depois da otimização com Foto de Prato" 
+                    className="w-full rounded-2xl shadow-2xl"
+                  />
+                  <div className="absolute top-4 left-4 bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-bold">
+                    DEPOIS
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
