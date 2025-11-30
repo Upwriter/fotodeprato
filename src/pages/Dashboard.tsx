@@ -101,6 +101,7 @@ const Dashboard = () => {
               onUpload={uploadPhoto}
               isUploading={isUploading}
               remainingPhotos={remainingPhotos}
+              userPlan={profile.plan}
             />
             <div className="lg:col-span-2">
               <PhotoGallery

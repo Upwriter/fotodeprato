@@ -26,7 +26,7 @@ export const usePhotos = () => {
   });
 
   const uploadMutation = useMutation({
-    mutationFn: async ({ file, dishName }: { file: File; dishName: string }) => {
+    mutationFn: async ({ file, dishName, backgroundType }: { file: File; dishName: string; backgroundType?: string }) => {
       if (!user) throw new Error("Not authenticated");
 
       // Upload original image
@@ -48,6 +48,7 @@ export const usePhotos = () => {
           user_id: user.id,
           original_url: publicUrl,
           dish_name: dishName,
+          background_type: backgroundType || "none",
           status: "pending",
         })
         .select()
@@ -60,6 +61,7 @@ export const usePhotos = () => {
         body: {
           photoId: photo.id,
           imageUrl: publicUrl,
+          backgroundType: backgroundType || "none",
         },
       });
 

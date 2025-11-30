@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       photos: {
         Row: {
+          background_type: string | null
           created_at: string
           dish_name: string | null
           id: string
@@ -27,6 +28,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          background_type?: string | null
           created_at?: string
           dish_name?: string | null
           id?: string
@@ -38,6 +40,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          background_type?: string | null
           created_at?: string
           dish_name?: string | null
           id?: string
