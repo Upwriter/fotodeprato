@@ -62,6 +62,7 @@ serve(async (req) => {
         },
       ],
       mode: "subscription",
+      payment_method_types: ["card"],
       success_url: `${origin}/dashboard?checkout=success`,
       cancel_url: `${origin}/planos?checkout=canceled`,
     });
