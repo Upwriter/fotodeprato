@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, User, LogOut } from "lucide-react";
+import { Menu, X, User, LogOut, Receipt } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -78,6 +78,10 @@ const Header = () => {
                       <User className="mr-2 h-4 w-4" />
                       Perfil
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate("/faturas")}>
+                      <Receipt className="mr-2 h-4 w-4" />
+                      Faturas
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={handleLogout}>
                       <LogOut className="mr-2 h-4 w-4" />
                       Sair
@@ -129,6 +133,12 @@ const Header = () => {
                     <Link to="/perfil" onClick={() => setIsMenuOpen(false)}>
                       <User className="mr-2 h-4 w-4" />
                       Perfil
+                    </Link>
+                  </Button>
+                  <Button variant="outline" size="lg" asChild className="w-full">
+                    <Link to="/faturas" onClick={() => setIsMenuOpen(false)}>
+                      <Receipt className="mr-2 h-4 w-4" />
+                      Faturas
                     </Link>
                   </Button>
                   <Button variant="destructive" size="lg" onClick={() => { handleLogout(); setIsMenuOpen(false); }} className="w-full">
