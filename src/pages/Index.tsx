@@ -1,12 +1,233 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight } from "lucide-react";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import heroFood from "@/assets/hero-food.jpg";
+import beforeAfter from "@/assets/before-after.jpg";
 
 const Index = () => {
+  const benefits = [
+    {
+      icon: TrendingUp,
+      title: "Aumento de 30-50% nas Vendas",
+      description: "Fotos profissionais comprovadamente aumentam as vendas dos pratos em seu cardápio."
+    },
+    {
+      icon: Sparkles,
+      title: "IA Especializada em Gastronomia",
+      description: "Nossa IA é treinada especificamente para fotografia de alimentos, mantendo a autenticidade do prato."
+    },
+    {
+      icon: Clock,
+      title: "Resultados em Minutos",
+      description: "Otimização rápida e profissional, sem necessidade de fotógrafo ou estúdio."
+    },
+    {
+      icon: Camera,
+      title: "Mantém a Autenticidade",
+      description: "Não adicionamos nem removemos ingredientes - apenas otimizamos o que já existe."
+    }
+  ];
+
+  const features = [
+    "Otimização de iluminação e cor",
+    "Ajuste profissional de nitidez e textura",
+    "Realce de cores naturais dos alimentos",
+    "Remoção de imperfeições da foto",
+    "Opção de substituição de fundo",
+    "Download em alta resolução"
+  ];
+
+  const steps = [
+    {
+      number: "01",
+      title: "Cadastre-se",
+      description: "Crie sua conta gratuita em menos de 1 minuto"
+    },
+    {
+      number: "02",
+      title: "Faça Upload",
+      description: "Envie as fotos do seu cardápio"
+    },
+    {
+      number: "03",
+      title: "Configure",
+      description: "Escolha o estilo da sua culinária e preferências"
+    },
+    {
+      number: "04",
+      title: "Baixe",
+      description: "Receba fotos profissionais prontas para uso"
+    }
+  ];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header />
+      
+      {/* Hero Section */}
+      <section className="pt-32 pb-20 px-4">
+        <div className="container mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="space-y-6 animate-in fade-in slide-in-from-left duration-700">
+              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
+                Transforme Fotos de Cardápio em{" "}
+                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                  Vendas Reais
+                </span>
+              </h1>
+              <p className="text-xl text-muted-foreground">
+                IA especializada em fotografia gastronômica que aumenta suas vendas em até 50%.
+                Sem alterar seus pratos, apenas otimizando a qualidade visual.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button size="lg" asChild className="text-lg">
+                  <Link to="/app">
+                    Começar Agora <ArrowRight className="ml-2" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild className="text-lg">
+                  <Link to="/sobre">Saiba Mais</Link>
+                </Button>
+              </div>
+            </div>
+            <div className="relative animate-in fade-in slide-in-from-right duration-700">
+              <div className="rounded-2xl overflow-hidden shadow-2xl">
+                <img 
+                  src={heroFood} 
+                  alt="Foto profissional de hambúrguer gourmet" 
+                  className="w-full h-auto"
+                />
+              </div>
+              <div className="absolute -bottom-4 -left-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-xl">
+                <p className="text-2xl font-bold">+50%</p>
+                <p className="text-sm">Aumento em vendas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Before/After Section */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Veja a Diferença</h2>
+            <p className="text-xl text-muted-foreground">
+              A mesma foto, transformada por nossa IA especializada
+            </p>
+          </div>
+          <div className="max-w-4xl mx-auto">
+            <img 
+              src={beforeAfter} 
+              alt="Comparação antes e depois de otimização de foto" 
+              className="w-full rounded-2xl shadow-2xl"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits Section */}
+      <section className="py-20 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Por Que Foto de Prato?</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Tecnologia de ponta desenvolvida especificamente para fotografia gastronômica
+            </p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {benefits.map((benefit, index) => (
+              <Card key={index} className="border-none shadow-lg hover:shadow-xl transition-shadow">
+                <CardContent className="pt-6">
+                  <benefit.icon className="w-12 h-12 text-primary mb-4" />
+                  <h3 className="text-xl font-bold mb-2">{benefit.title}</h3>
+                  <p className="text-muted-foreground">{benefit.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-20 px-4 bg-muted/30">
+        <div className="container mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-4xl font-bold mb-6">
+                Recursos Profissionais, Simplicidade Total
+              </h2>
+              <p className="text-lg text-muted-foreground mb-8">
+                Nossa IA aplica técnicas avançadas de fotografia profissional automaticamente,
+                garantindo que cada prato tenha o melhor visual possível.
+              </p>
+              <div className="space-y-4">
+                {features.map((feature, index) => (
+                  <div key={index} className="flex items-start gap-3">
+                    <CheckCircle className="w-6 h-6 text-secondary flex-shrink-0 mt-1" />
+                    <p className="text-lg">{feature}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl p-8 h-full flex items-center justify-center">
+              <div className="text-center">
+                <Camera className="w-24 h-24 mx-auto mb-6 text-primary" />
+                <h3 className="text-2xl font-bold mb-4">Tecnologia Gemini 3 Pro Image</h3>
+                <p className="text-muted-foreground">
+                  Powered by Google's latest AI for image optimization
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works Section */}
+      <section className="py-20 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Como Funciona</h2>
+            <p className="text-xl text-muted-foreground">
+              4 passos simples para fotos profissionais
+            </p>
+          </div>
+          <div className="grid md:grid-cols-4 gap-8">
+            {steps.map((step, index) => (
+              <div key={index} className="text-center">
+                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground text-3xl font-bold flex items-center justify-center mx-auto mb-4">
+                  {step.number}
+                </div>
+                <h3 className="text-xl font-bold mb-2">{step.title}</h3>
+                <p className="text-muted-foreground">{step.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-20 px-4 bg-gradient-to-r from-primary to-secondary text-primary-foreground">
+        <div className="container mx-auto text-center">
+          <h2 className="text-4xl font-bold mb-6">
+            Pronto Para Aumentar Suas Vendas?
+          </h2>
+          <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
+            Junte-se a centenas de restaurantes que já transformaram seus cardápios
+            e aumentaram suas vendas com Foto de Prato.
+          </p>
+          <Button size="lg" variant="secondary" asChild className="text-lg">
+            <Link to="/app">
+              Começar Gratuitamente <ArrowRight className="ml-2" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      <Footer />
     </div>
   );
 };
