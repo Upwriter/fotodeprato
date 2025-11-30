@@ -11,6 +11,7 @@ import Blog from "./pages/Blog";
 import Planos from "./pages/Planos";
 import Contato from "./pages/Contato";
 import Auth from "./pages/Auth";
+import Referral from "./pages/Referral";
 import Dashboard from "./pages/Dashboard";
 import NotFound from "./pages/NotFound";
 import FotografiaProfissionalVendas from "./pages/blog/FotografiaProfissionalVendas";
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
             <Route path="/planos" element={<Planos />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/referral/:code" element={<Referral />} />
             <Route path="/contato" element={<Contato />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

@@ -2,6 +2,7 @@ import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { PhotoUpload } from "@/components/dashboard/PhotoUpload";
 import { PhotoGallery } from "@/components/dashboard/PhotoGallery";
+import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
 import Header from "@/components/Header";
@@ -80,6 +81,13 @@ const Dashboard = () => {
             planRenewDate={profile.plan_renew_date}
             referralsMade={profile.referrals_made}
           />
+
+          {profile.plan === "free" && (
+            <ReferralCard
+              referralCode={profile.referral_code}
+              referralsMade={profile.referrals_made}
+            />
+          )}
 
           <div className="grid gap-8 lg:grid-cols-2">
             <PhotoUpload

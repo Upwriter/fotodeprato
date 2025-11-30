@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,8 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Camera } from "lucide-react";
+import { Camera, Gift } from "lucide-react";
 import logo from "@/assets/logo.png";
 
 const loginSchema = z.object({
@@ -35,7 +36,22 @@ type SignupFormData = z.infer<typeof signupSchema>;
 const Auth = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Check for referral code in sessionStorage or URL
+    const storedCode = sessionStorage.getItem("referral_code");
+    const urlCode = searchParams.get("ref");
+    
+    if (urlCode) {
+      setReferralCode(urlCode);
+      sessionStorage.setItem("referral_code", urlCode);
+    } else if (storedCode) {
+      setReferralCode(storedCode);
+    }
+  }, [searchParams]);
 
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -125,8 +141,30 @@ const Auth = () => {
         title: "Conta criada com sucesso!",
         description: "Você já pode começar a usar o Foto de Prato",
       });
+
+      // Process referral if exists
+      if (referralCode) {
+        try {
+          const { data: { user: newUser } } = await supabase.auth.getUser();
+          
+          if (newUser) {
+            await supabase.functions.invoke("process-referral", {
+              body: { 
+                referralCode, 
+                newUserId: newUser.id 
+              },
+            });
+            
+            // Clear referral code from storage
+            sessionStorage.removeItem("referral_code");
+          }
+        } catch (referralError) {
+          console.error("Error processing referral:", referralError);
+          // Don't show error to user, just log it
+        }
+      }
       
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       toast({
         variant: "destructive",
@@ -157,6 +195,14 @@ const Auth = () => {
             <CardDescription>
               Entre ou crie uma conta para começar
             </CardDescription>
+            {referralCode && (
+              <Alert className="mt-4 border-primary/20 bg-primary/5">
+                <Gift className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>Você foi indicado!</strong> Ao criar sua conta, quem te indicou ganha +1 foto bônus.
+                </AlertDescription>
+              </Alert>
+            )}
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">

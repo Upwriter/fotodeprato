@@ -59,7 +59,9 @@ export type Database = {
           photos_used_this_month: number
           plan: Database["public"]["Enums"]["plan_type"]
           plan_renew_date: string
+          referral_code: string
           referrals_made: number
+          referred_by: string | null
           restaurant_name: string
           updated_at: string
         }
@@ -71,7 +73,9 @@ export type Database = {
           photos_used_this_month?: number
           plan?: Database["public"]["Enums"]["plan_type"]
           plan_renew_date?: string
+          referral_code: string
           referrals_made?: number
+          referred_by?: string | null
           restaurant_name: string
           updated_at?: string
         }
@@ -83,18 +87,28 @@ export type Database = {
           photos_used_this_month?: number
           plan?: Database["public"]["Enums"]["plan_type"]
           plan_renew_date?: string
+          referral_code?: string
           referrals_made?: number
+          referred_by?: string | null
           restaurant_name?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_referral_code: { Args: never; Returns: string }
     }
     Enums: {
       plan_type: "free" | "starter" | "pro" | "unlimited"
