@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          cuisine_type: string
+          id: string
+          photos_used_this_month: number
+          plan: Database["public"]["Enums"]["plan_type"]
+          plan_renew_date: string
+          referrals_made: number
+          restaurant_name: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          cuisine_type: string
+          id: string
+          photos_used_this_month?: number
+          plan?: Database["public"]["Enums"]["plan_type"]
+          plan_renew_date?: string
+          referrals_made?: number
+          restaurant_name: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          cuisine_type?: string
+          id?: string
+          photos_used_this_month?: number
+          plan?: Database["public"]["Enums"]["plan_type"]
+          plan_renew_date?: string
+          referrals_made?: number
+          restaurant_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +61,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      plan_type: "free" | "starter" | "pro" | "unlimited"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +188,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      plan_type: ["free", "starter", "pro", "unlimited"],
+    },
   },
 } as const
