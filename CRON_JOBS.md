@@ -1,6 +1,51 @@
 # Cron Jobs - Foto de Prato
 
-Este documento descreve os cron jobs configurados no sistema.
+Este documento descreve os cron jobs configurados no sistema e o sistema de notificações por email.
+
+## Sistema de Notificações por Email
+
+O sistema utiliza **Resend** para enviar notificações automáticas por email aos usuários.
+
+### Notificações Configuradas
+
+#### 1. 📸 Foto Processada (Automático)
+- **Trigger**: Quando uma foto é otimizada com sucesso
+- **Enviado para**: Email do usuário
+- **Conteúdo**: Confirmação da otimização com link para download no dashboard
+- **Edge Function**: `send-photo-processed-email`
+
+#### 2. ⚠️ Limite de Plano Atingido (Automático)
+- **Trigger**: Quando o usuário tenta enviar foto após atingir o limite
+- **Enviado para**: Email do usuário
+- **Conteúdo**: Aviso do limite atingido com opção de upgrade
+- **Edge Function**: `send-plan-limit-email`
+
+#### 3. 🔄 Lembrete de Renovação (Cron Job)
+- **Trigger**: 3 dias antes da data de renovação mensal
+- **Enviado para**: Email do usuário
+- **Conteúdo**: Resumo do mês (fotos usadas, indicações) e lembrete da renovação
+- **Edge Function**: `send-renewal-reminder-emails`
+- **Frequência**: Diária às 9h UTC (6h BRT)
+
+### Configurar Cron Job de Lembretes de Renovação
+
+Para ativar os lembretes automáticos de renovação, execute o SQL abaixo no seu banco Supabase:
+
+```sql
+-- Agendar envio de lembretes de renovação diariamente às 9h (UTC)
+SELECT cron.schedule(
+  'send-renewal-reminders-daily',
+  '0 9 * * *', -- Todos os dias às 9h UTC (6h BRT)
+  $$
+  SELECT
+    net.http_post(
+        url:='https://ckayvpgwtevhdzeoljdc.supabase.co/functions/v1/send-renewal-reminder-emails',
+        headers:='{"Content-Type": "application/json", "Authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrYXl2cGd3dGV2aGR6ZW9samRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MjQyNTMsImV4cCI6MjA4MDEwMDI1M30.Xa2ABBlQAE5lpdtb5tKt14Bxyptnr1Lc8sTzexWdCsg"}'::jsonb,
+        body:=concat('{"time": "', now(), '"}')::jsonb
+    ) as request_id;
+  $$
+);
+```
 
 ## Reset Mensal de Uso
 
@@ -78,6 +123,18 @@ SELECT cron.schedule(
 
 ```sql
 SELECT * FROM cron.job;
+```
+
+### Testar Função de Email Manualmente
+
+Para testar o envio de lembretes de renovação:
+
+```bash
+curl -X POST \
+  https://ckayvpgwtevhdzeoljdc.supabase.co/functions/v1/send-renewal-reminder-emails \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNrYXl2cGd3dGV2aGR6ZW9samRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ1MjQyNTMsImV4cCI6MjA4MDEwMDI1M30.Xa2ABBlQAE5lpdtb5tKt14Bxyptnr1Lc8sTzexWdCsg" \
+  -H "Content-Type: application/json" \
+  -d '{"time": "test"}'
 ```
 
 ## Extensões Necessárias

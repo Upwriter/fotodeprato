@@ -12,6 +12,15 @@ verify_jwt = true
 [functions.get-subscription-history]
 verify_jwt = true
 
+[functions.send-photo-processed-email]
+verify_jwt = false
+
+[functions.send-plan-limit-email]
+verify_jwt = false
+
+[functions.send-renewal-reminder-emails]
+verify_jwt = false
+
 [functions.create-checkout]
 verify_jwt = true
 

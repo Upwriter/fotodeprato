@@ -206,6 +206,23 @@ serve(async (req) => {
 
     console.log("Photo optimization completed successfully");
 
+    // Send email notification in background
+    const { data: photoData } = await supabaseClient
+      .from("photos")
+      .select("user_id")
+      .eq("id", photoId)
+      .single();
+
+    if (photoData) {
+      setTimeout(() => {
+        supabaseClient.functions
+          .invoke("send-photo-processed-email", {
+            body: { photoId, userId: photoData.user_id },
+          })
+          .catch((err) => console.error("Error sending photo processed email:", err));
+      }, 0);
+    }
+
     return new Response(
       JSON.stringify({ success: true, optimizedUrl: publicUrl }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
