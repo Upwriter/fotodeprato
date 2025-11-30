@@ -5,8 +5,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, Sparkles, Copy, Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 interface Photo {
   id: string;
@@ -14,6 +17,8 @@ interface Photo {
   optimized_url: string | null;
   dish_name: string | null;
   status: string;
+  instagram_captions?: string[] | null;
+  instagram_optimized_url?: string | null;
 }
 
 interface PhotoModalProps {
@@ -21,9 +26,82 @@ interface PhotoModalProps {
   isOpen: boolean;
   onClose: () => void;
   onDownload: (url: string, fileName: string) => void;
+  userPlan?: string;
 }
 
-export const PhotoModal = ({ photo, isOpen, onClose, onDownload }: PhotoModalProps) => {
+export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: PhotoModalProps) => {
+  const { toast } = useToast();
+  const [isGeneratingCaptions, setIsGeneratingCaptions] = useState(false);
+  const [isOptimizingForInstagram, setIsOptimizingForInstagram] = useState(false);
+  const [captions, setCaptions] = useState<string[]>(photo.instagram_captions || []);
+  const [instagramUrl, setInstagramUrl] = useState<string | null>(photo.instagram_optimized_url || null);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+
+  const generateCaptions = async () => {
+    setIsGeneratingCaptions(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-instagram-captions", {
+        body: {
+          photoId: photo.id,
+          dishName: photo.dish_name,
+        },
+      });
+
+      if (error) throw error;
+
+      setCaptions(data.captions);
+      toast({
+        title: "Legendas geradas!",
+        description: "Suas legendas para Instagram estão prontas.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao gerar legendas",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingCaptions(false);
+    }
+  };
+
+  const optimizeForInstagram = async () => {
+    setIsOptimizingForInstagram(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("optimize-for-instagram", {
+        body: {
+          photoId: photo.id,
+          imageUrl: photo.optimized_url || photo.original_url,
+        },
+      });
+
+      if (error) throw error;
+
+      setInstagramUrl(data.instagram_optimized_url);
+      toast({
+        title: "Foto otimizada para Instagram!",
+        description: "Sua foto 1080x1080px está pronta para download.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao otimizar foto",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsOptimizingForInstagram(false);
+    }
+  };
+
+  const copyCaption = (caption: string, index: number) => {
+    navigator.clipboard.writeText(caption);
+    setCopiedIndex(index);
+    toast({
+      title: "Legenda copiada!",
+      description: "Cole no Instagram quando postar sua foto.",
+    });
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
   if (photo.status !== "completed" || !photo.optimized_url) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
@@ -66,10 +144,13 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload }: PhotoModalPro
         </DialogHeader>
 
         <Tabs defaultValue="comparison" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="comparison">Comparação</TabsTrigger>
             <TabsTrigger value="original">Original</TabsTrigger>
             <TabsTrigger value="optimized">Otimizada</TabsTrigger>
+            {userPlan === "unlimited" && (
+              <TabsTrigger value="instagram">Instagram</TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="comparison" className="mt-4">
@@ -120,6 +201,102 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload }: PhotoModalPro
               />
             </div>
           </TabsContent>
+
+          {userPlan === "unlimited" && (
+            <TabsContent value="instagram" className="mt-4">
+              <div className="space-y-6">
+                {/* Instagram Photo Section */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">Foto para Instagram (1080x1080px)</h3>
+                    {instagramUrl ? (
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          onDownload(
+                            instagramUrl,
+                            `${photo.dish_name || "foto"}-instagram.jpg`
+                          )
+                        }
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        Baixar
+                      </Button>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={optimizeForInstagram}
+                        disabled={isOptimizingForInstagram}
+                      >
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        {isOptimizingForInstagram ? "Gerando..." : "Gerar Versão Instagram"}
+                      </Button>
+                    )}
+                  </div>
+
+                  {instagramUrl && (
+                    <div className="aspect-square rounded-lg overflow-hidden max-w-md mx-auto">
+                      <img
+                        src={instagramUrl}
+                        alt="Instagram"
+                        className="w-full h-full object-cover bg-muted"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {/* Captions Section */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">Legendas para Instagram</h3>
+                    {!captions.length && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={generateCaptions}
+                        disabled={isGeneratingCaptions}
+                      >
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        {isGeneratingCaptions ? "Gerando..." : "Gerar Legendas IA"}
+                      </Button>
+                    )}
+                  </div>
+
+                  {captions.length > 0 ? (
+                    <div className="space-y-3">
+                      {captions.map((caption, index) => (
+                        <div
+                          key={index}
+                          className="p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-sm flex-1 whitespace-pre-wrap">{caption}</p>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => copyCaption(caption, index)}
+                              className="flex-shrink-0"
+                            >
+                              {copiedIndex === index ? (
+                                <Check className="h-4 w-4" />
+                              ) : (
+                                <Copy className="h-4 w-4" />
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <Sparkles className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                      <p>Clique em "Gerar Legendas IA" para criar legendas criativas</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </TabsContent>
+          )}
         </Tabs>
       </DialogContent>
     </Dialog>

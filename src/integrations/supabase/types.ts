@@ -20,6 +20,8 @@ export type Database = {
           created_at: string
           dish_name: string | null
           id: string
+          instagram_captions: string[] | null
+          instagram_optimized_url: string | null
           optimized_url: string | null
           original_url: string
           processing_error: string | null
@@ -32,6 +34,8 @@ export type Database = {
           created_at?: string
           dish_name?: string | null
           id?: string
+          instagram_captions?: string[] | null
+          instagram_optimized_url?: string | null
           optimized_url?: string | null
           original_url: string
           processing_error?: string | null
@@ -44,6 +48,8 @@ export type Database = {
           created_at?: string
           dish_name?: string | null
           id?: string
+          instagram_captions?: string[] | null
+          instagram_optimized_url?: string | null
           optimized_url?: string | null
           original_url?: string
           processing_error?: string | null

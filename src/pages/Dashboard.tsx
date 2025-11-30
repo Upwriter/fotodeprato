@@ -108,6 +108,7 @@ const Dashboard = () => {
                 photos={photos}
                 onDelete={deletePhoto}
                 isDeleting={isDeleting}
+                userPlan={profile.plan}
               />
             </div>
           </div>
