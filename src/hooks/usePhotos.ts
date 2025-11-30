@@ -29,6 +29,36 @@ export const usePhotos = () => {
     mutationFn: async ({ file, dishName, backgroundType }: { file: File; dishName: string; backgroundType?: string }) => {
       if (!user) throw new Error("Not authenticated");
 
+      // Check if user reached their limit
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("photos_used_this_month, plan")
+        .eq("id", user.id)
+        .single();
+
+      const PLAN_LIMITS: Record<string, number> = {
+        free: 2,
+        starter: 10,
+        pro: 20,
+        unlimited: 999,
+      };
+
+      const limit = profile ? PLAN_LIMITS[profile.plan] || 0 : 0;
+      const hasReachedLimit = profile && profile.photos_used_this_month >= limit;
+
+      if (hasReachedLimit) {
+        // Send limit reached email in background
+        setTimeout(() => {
+          supabase.functions
+            .invoke("send-plan-limit-email", {
+              body: { userId: user.id },
+            })
+            .catch((err) => console.error("Error sending limit email:", err));
+        }, 0);
+
+        throw new Error("Você atingiu o limite de fotos do seu plano para este mês.");
+      }
+
       // Upload original image
       const fileName = `${user.id}/original-${Date.now()}-${file.name}`;
       const { error: uploadError } = await supabase.storage
