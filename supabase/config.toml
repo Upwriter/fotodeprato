@@ -9,6 +9,9 @@ verify_jwt = true
 [functions.optimize-for-instagram]
 verify_jwt = true
 
+[functions.get-subscription-history]
+verify_jwt = true
+
 [functions.create-checkout]
 verify_jwt = true
 
