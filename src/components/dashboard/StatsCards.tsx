@@ -1,8 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { Crown, Calendar, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Crown, Calendar, Users, Settings, Loader2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
+import { useState } from "react";
 
 interface StatsCardsProps {
   plan: string;
@@ -26,11 +30,43 @@ const PLAN_NAMES: Record<string, string> = {
 };
 
 export const StatsCards = ({ plan, photosUsed, planRenewDate, referralsMade }: StatsCardsProps) => {
+  const { session } = useAuth();
+  const navigate = useNavigate();
+  const [loadingPortal, setLoadingPortal] = useState(false);
+  
   const limit = PLAN_LIMITS[plan] || 0;
   const isUnlimited = plan === "unlimited";
   const percentage = isUnlimited ? 100 : Math.min((photosUsed / limit) * 100, 100);
   const maxReferrals = 3;
   const bonusPhotos = Math.min(referralsMade, maxReferrals);
+
+  const handleManageSubscription = async () => {
+    if (!session) {
+      toast.error("Sessão inválida");
+      return;
+    }
+
+    setLoadingPortal(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("customer-portal", {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (error) {
+      console.error("Error opening customer portal:", error);
+      toast.error("Erro ao abrir portal de assinatura");
+    } finally {
+      setLoadingPortal(false);
+    }
+  };
 
   return (
     <div className="grid gap-4 md:grid-cols-3">
@@ -41,11 +77,31 @@ export const StatsCards = ({ plan, photosUsed, planRenewDate, referralsMade }: S
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-foreground">{PLAN_NAMES[plan]}</div>
-          {plan !== "unlimited" && (
-            <Button asChild variant="link" className="p-0 h-auto text-sm mt-2">
-              <Link to="/planos">Fazer upgrade</Link>
-            </Button>
-          )}
+          <div className="flex gap-2 mt-3">
+            {plan !== "unlimited" && (
+              <Button asChild variant="outline" size="sm" className="flex-1">
+                <Link to="/planos">Upgrade</Link>
+              </Button>
+            )}
+            {plan !== "free" && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="flex-1"
+                onClick={handleManageSubscription}
+                disabled={loadingPortal}
+              >
+                {loadingPortal ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <Settings className="mr-1 h-3 w-3" />
+                    Gerenciar
+                  </>
+                )}
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 

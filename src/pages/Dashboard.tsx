@@ -6,6 +6,11 @@ import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CheckCircle } from "lucide-react";
 
 const PLAN_LIMITS: Record<string, number> = {
   free: 2,
@@ -15,8 +20,18 @@ const PLAN_LIMITS: Record<string, number> = {
 };
 
 const Dashboard = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { photos, isLoading: photosLoading, uploadPhoto, isUploading, deletePhoto, isDeleting } = usePhotos();
+
+  useEffect(() => {
+    if (searchParams.get("checkout") === "success") {
+      toast.success("Assinatura ativada com sucesso!", {
+        description: "Seu plano foi atualizado. Pode começar a usar agora!"
+      });
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams]);
 
   if (profileLoading) {
     return (
