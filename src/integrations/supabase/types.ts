@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      photos: {
+        Row: {
+          created_at: string
+          dish_name: string | null
+          id: string
+          optimized_url: string | null
+          original_url: string
+          processing_error: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dish_name?: string | null
+          id?: string
+          optimized_url?: string | null
+          original_url: string
+          processing_error?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dish_name?: string | null
+          id?: string
+          optimized_url?: string | null
+          original_url?: string
+          processing_error?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

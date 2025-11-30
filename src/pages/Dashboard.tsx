@@ -1,0 +1,91 @@
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { ProfileCard } from "@/components/dashboard/ProfileCard";
+import { StatsCards } from "@/components/dashboard/StatsCards";
+import { PhotoUpload } from "@/components/dashboard/PhotoUpload";
+import { PhotoGallery } from "@/components/dashboard/PhotoGallery";
+import { useProfile } from "@/hooks/useProfile";
+import { usePhotos } from "@/hooks/usePhotos";
+
+const PLAN_LIMITS: Record<string, number> = {
+  free: 2,
+  starter: 10,
+  pro: 20,
+  unlimited: 999,
+};
+
+const Dashboard = () => {
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { photos, isLoading: photosLoading, uploadPhoto, isUploading, deletePhoto, isDeleting } = usePhotos();
+
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-muted-foreground">Erro ao carregar perfil</p>
+      </div>
+    );
+  }
+
+  const limit = PLAN_LIMITS[profile.plan] || 0;
+  const maxReferrals = 3;
+  const bonusPhotos = Math.min(profile.referrals_made, maxReferrals);
+  const totalLimit = profile.plan === "unlimited" ? 999 : limit + bonusPhotos;
+  const remainingPhotos = totalLimit - profile.photos_used_this_month;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      
+      <main className="flex-1 container mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto space-y-8">
+          <div>
+            <h1 className="text-4xl font-bold text-foreground mb-2">Meu Dashboard</h1>
+            <p className="text-muted-foreground">
+              Gerencie suas fotos e acompanhe seu uso mensal
+            </p>
+          </div>
+
+          <ProfileCard
+            restaurantName={profile.restaurant_name}
+            cuisineType={profile.cuisine_type}
+            avatarUrl={profile.avatar_url}
+          />
+
+          <StatsCards
+            plan={profile.plan}
+            photosUsed={profile.photos_used_this_month}
+            planRenewDate={profile.plan_renew_date}
+            referralsMade={profile.referrals_made}
+          />
+
+          <div className="grid gap-8 lg:grid-cols-2">
+            <PhotoUpload
+              onUpload={uploadPhoto}
+              isUploading={isUploading}
+              remainingPhotos={remainingPhotos}
+            />
+            <div className="lg:col-span-2">
+              <PhotoGallery
+                photos={photos}
+                onDelete={deletePhoto}
+                isDeleting={isDeleting}
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Dashboard;
