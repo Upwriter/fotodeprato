@@ -1,4 +1,4 @@
-import { Calendar, Clock, User, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
@@ -269,6 +269,25 @@ const PoderCoresFotografia = () => {
               nas fotos certas fazem toda a diferença entre um cliente curioso e um 
               cliente que realmente faz o pedido.
             </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="mt-16 p-8 bg-gradient-to-r from-primary to-secondary rounded-2xl text-primary-foreground">
+            <div className="text-center">
+              <h3 className="text-3xl font-bold mb-4">
+                Otimize as Cores das Suas Fotos Automaticamente
+              </h3>
+              <p className="text-xl mb-6 opacity-90">
+                Nossa IA ajusta cores, saturação e temperatura automaticamente para 
+                criar fotos irresistíveis que aumentam suas vendas.
+              </p>
+              <Link to="/">
+                <Button size="lg" variant="secondary" className="text-lg">
+                  Experimentar Agora
+                  <ArrowRight className="ml-2" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </article>

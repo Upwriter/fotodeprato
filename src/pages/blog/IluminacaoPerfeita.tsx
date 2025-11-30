@@ -1,4 +1,4 @@
-import { Calendar, Clock, User, ArrowLeft } from "lucide-react";
+import { Calendar, Clock, User, ArrowLeft, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
@@ -339,6 +339,25 @@ const IluminacaoPerfeita = () => {
               ajudará você a capturar fotos melhores desde o início, facilitando o 
               processo de otimização e gerando resultados ainda mais impressionantes.
             </p>
+          </div>
+
+          {/* CTA Section */}
+          <div className="mt-16 p-8 bg-gradient-to-r from-primary to-secondary rounded-2xl text-primary-foreground">
+            <div className="text-center">
+              <h3 className="text-3xl font-bold mb-4">
+                Corrija Problemas de Iluminação Automaticamente
+              </h3>
+              <p className="text-xl mb-6 opacity-90">
+                Nossa IA detecta e corrige automaticamente problemas de iluminação, 
+                equilibrando exposição e realçando detalhes em segundos.
+              </p>
+              <Link to="/">
+                <Button size="lg" variant="secondary" className="text-lg">
+                  Testar Gratuitamente
+                  <ArrowRight className="ml-2" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </article>
