@@ -19,7 +19,7 @@ const Header = () => {
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-            <img src={logo} alt="Foto de Prato" className="h-10" />
+            <img src={logo} alt="Foto de Prato" className="h-20" />
           </Link>
 
           {/* Desktop Navigation */}
