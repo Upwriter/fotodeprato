@@ -6,6 +6,7 @@ import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { MonthlyResetInfo } from "@/components/dashboard/MonthlyResetInfo";
 import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
+import { usePhotoNotifications } from "@/hooks/usePhotoNotifications";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useEffect } from "react";
@@ -25,6 +26,7 @@ const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { photos, isLoading: photosLoading, uploadPhoto, isUploading, deletePhoto, isDeleting } = usePhotos();
+  usePhotoNotifications();
 
   useEffect(() => {
     if (searchParams.get("checkout") === "success") {
