@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle } from "lucide-react";
+import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { PhotoModal } from "./PhotoModal";
 
 interface Photo {
@@ -33,8 +33,8 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
   }
   if (status === "processing") {
     return (
-      <Badge variant="secondary">
-        <Clock className="h-3 w-3 mr-1" />
+      <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
+        <Loader2 className="h-3 w-3 mr-1 animate-spin" />
         Processando...
       </Badge>
     );
@@ -105,12 +105,20 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
                 className="group relative rounded-lg overflow-hidden border border-border bg-card cursor-pointer"
                 onClick={() => setSelectedPhoto(photo)}
               >
-                <div className="aspect-square">
+                <div className="aspect-square relative">
                   <img
                     src={photo.optimized_url || photo.original_url}
                     alt={photo.dish_name || "Prato"}
                     className="w-full h-full object-cover transition-transform group-hover:scale-105"
                   />
+                  {photo.status === "processing" && (
+                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center backdrop-blur-sm">
+                      <div className="text-center text-white">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2" />
+                        <p className="text-sm font-medium">Otimizando com IA...</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="p-3 space-y-2">
                   <div className="flex items-start justify-between gap-2">
