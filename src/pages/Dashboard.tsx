@@ -1,11 +1,11 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { StatsCards } from "@/components/dashboard/StatsCards";
 import { PhotoUpload } from "@/components/dashboard/PhotoUpload";
 import { PhotoGallery } from "@/components/dashboard/PhotoGallery";
 import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const PLAN_LIMITS: Record<string, number> = {
   free: 2,
