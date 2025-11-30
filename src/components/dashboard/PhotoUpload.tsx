@@ -3,21 +3,28 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Upload, X } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Upload, X, Crown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { BackgroundSelector, BackgroundType } from "./BackgroundSelector";
+import { Link } from "react-router-dom";
 
 interface PhotoUploadProps {
-  onUpload: (args: { file: File; dishName: string }) => void;
+  onUpload: (args: { file: File; dishName: string; backgroundType?: BackgroundType }) => void;
   isUploading: boolean;
   remainingPhotos: number;
+  userPlan: string;
 }
 
-export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos }: PhotoUploadProps) => {
+export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos, userPlan }: PhotoUploadProps) => {
   const { toast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [dishName, setDishName] = useState("");
+  const [backgroundType, setBackgroundType] = useState<BackgroundType>("none");
   const [isDragging, setIsDragging] = useState(false);
+
+  const isProPlan = userPlan === "pro" || userPlan === "unlimited";
 
   const handleFileSelect = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -94,16 +101,18 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos }: PhotoUpl
       return;
     }
 
-    onUpload({ file: selectedFile, dishName });
+    onUpload({ file: selectedFile, dishName, backgroundType: isProPlan ? backgroundType : undefined });
     setSelectedFile(null);
     setPreview(null);
     setDishName("");
+    setBackgroundType("none");
   };
 
   const handleClear = () => {
     setSelectedFile(null);
     setPreview(null);
     setDishName("");
+    setBackgroundType("none");
   };
 
   return (
@@ -176,6 +185,25 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos }: PhotoUpl
                 disabled={isUploading}
               />
             </div>
+
+            {isProPlan ? (
+              <BackgroundSelector
+                value={backgroundType}
+                onChange={setBackgroundType}
+                disabled={isUploading}
+              />
+            ) : (
+              <Alert className="border-primary/20 bg-primary/5">
+                <Crown className="h-4 w-4" />
+                <AlertDescription>
+                  <strong>Quer trocar o fundo?</strong> Faça upgrade para o{" "}
+                  <Link to="/planos" className="underline font-semibold">
+                    Plano Pro
+                  </Link>{" "}
+                  e escolha entre fundos profissionais (madeira, mármore, concreto, pedra).
+                </AlertDescription>
+              </Alert>
+            )}
 
             <Button
               onClick={handleSubmit}

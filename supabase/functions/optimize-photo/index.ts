@@ -6,6 +6,14 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const BACKGROUND_PROMPTS: Record<string, string> = {
+  none: "",
+  rustic_wood: "Troque o fundo para uma superfície de madeira rústica escura e texturizada, mantendo o prato completamente intacto",
+  white_marble: "Troque o fundo para uma superfície de mármore branco elegante com veios sutis, mantendo o prato completamente intacto",
+  neutral_concrete: "Troque o fundo para uma superfície de concreto cinza moderno e minimalista, mantendo o prato completamente intacto",
+  dark_stone: "Troque o fundo para uma superfície de pedra preta sofisticada, mantendo o prato completamente intacto"
+};
+
 const FOOD_PHOTOGRAPHY_PROMPT = `Aja como um Fotógrafo de Alimentos e Food Stylist profissional, especializado na otimização de imagens para cardápios digitais, sites de restaurantes e plataformas de entrega (ex: iFood, Rappi). Seu objetivo principal é aprimorar a qualidade visual da imagem fornecida, garantindo a fidelidade total aos ingredientes e à composição original do prato. Não adicione, remova ou altere os componentes do alimento. O foco é maximizar o apelo visual, gerar desejo de compra e transmitir frescor e qualidade, usando apenas a edição fotográfica.
 
 1. Análise e Preservação da Imagem Base:
@@ -54,13 +62,13 @@ serve(async (req) => {
       throw new Error("Unauthorized");
     }
 
-    const { photoId, imageUrl } = await req.json();
+    const { photoId, imageUrl, backgroundType } = await req.json();
 
     if (!photoId || !imageUrl) {
       throw new Error("Missing photoId or imageUrl");
     }
 
-    console.log("Processing photo:", photoId, "for user:", user.id);
+    console.log("Processing photo:", photoId, "for user:", user.id, "background:", backgroundType || "none");
 
     // Update status to processing
     await supabaseClient
@@ -83,6 +91,15 @@ serve(async (req) => {
 
     console.log("Calling Lovable AI for image optimization...");
 
+    // Build the prompt with background replacement if requested
+    const backgroundPrompt = backgroundType && backgroundType !== "none" 
+      ? BACKGROUND_PROMPTS[backgroundType] 
+      : "";
+    
+    const fullPrompt = backgroundPrompt 
+      ? `${FOOD_PHOTOGRAPHY_PROMPT}\n\nADICIONAL: ${backgroundPrompt}`
+      : FOOD_PHOTOGRAPHY_PROMPT;
+
     const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -97,7 +114,7 @@ serve(async (req) => {
             content: [
               {
                 type: "text",
-                text: FOOD_PHOTOGRAPHY_PROMPT
+                text: fullPrompt
               },
               {
                 type: "image_url",
