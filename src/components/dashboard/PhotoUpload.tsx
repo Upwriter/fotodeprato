@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Upload, X, Crown } from "lucide-react";
+import { Upload, X, Crown, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BackgroundSelector, BackgroundType } from "./BackgroundSelector";
 import { Link } from "react-router-dom";
@@ -210,7 +210,14 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos, userPlan }
               disabled={isUploading || remainingPhotos <= 0}
               className="w-full"
             >
-              {isUploading ? "Enviando..." : "Otimizar com IA"}
+              {isUploading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Enviando e processando...
+                </>
+              ) : (
+                "Otimizar com IA"
+              )}
             </Button>
 
             {remainingPhotos <= 0 && (

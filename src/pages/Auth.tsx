@@ -91,7 +91,7 @@ const Auth = () => {
         description: "Bem-vindo de volta",
       });
       
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       toast({
         variant: "destructive",
