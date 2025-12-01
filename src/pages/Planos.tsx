@@ -14,7 +14,7 @@ import { useState } from "react";
 const PRICE_IDS: Record<string, string> = {
   starter: "price_1SZHhvG41LcApAexEEA6LARA",
   pro: "price_1SZHiSG41LcApAexJ61P0TKx",
-  unlimited: "price_1SZHihG41LcApAexlzpoorez",
+  unlimited: "price_NOVO_PRECO_69_90", // Precisa ser atualizado com o novo price_id do Stripe
 };
 
 const Planos = () => {
@@ -95,11 +95,12 @@ const Planos = () => {
       price: "R$ 24,90",
       priceValue: 24.9,
       period: "/mês",
-      photos: "20 fotos/mês",
+      photos: "20 créditos/mês",
       features: [
         { icon: Check, text: "Tudo do plano Starter" },
         { icon: Sparkles, text: "Mudar o fundo da foto" },
-        { icon: ImagePlus, text: "20 fotos do cardápio" },
+        { icon: Layers, text: "Criar combos" },
+        { icon: ImagePlus, text: "20 créditos compartilhados" },
       ],
       cta: "Assinar Pro",
       popular: true,
@@ -107,13 +108,14 @@ const Planos = () => {
     {
       id: "unlimited",
       name: "Ilimitado",
-      price: "R$ 59,90",
-      priceValue: 59.9,
+      price: "R$ 69,90",
+      priceValue: 69.9,
       period: "/mês",
       photos: "Fotos ilimitadas",
       features: [
         { icon: Check, text: "Tudo do plano Pro" },
         { icon: Infinity, text: "Fotos ilimitadas" },
+        { icon: Layers, text: "Combos ilimitados" },
         { icon: Instagram, text: "Foto para Instagram" },
         { icon: Sparkles, text: "Legenda pronta" },
       ],
@@ -132,8 +134,12 @@ const Planos = () => {
       answer: "No plano Free, você pode indicar amigos e ganhar +1 foto adicional por mês para cada indicação bem-sucedida. O limite é de 3 indicações durante toda a vida útil da sua conta, totalizando até 5 fotos/mês (2 base + 3 referrals).",
     },
     {
-      question: "O que acontece se eu atingir o limite de fotos do meu plano?",
-      answer: "Se você atingir o limite mensal de fotos, precisará aguardar até o próximo ciclo de renovação ou fazer upgrade para um plano superior para continuar criando fotos.",
+      question: "Como funciona o sistema de créditos no plano Pro?",
+      answer: "O plano Pro oferece 20 créditos mensais compartilhados que podem ser usados livremente para fotos otimizadas OU combos. Cada foto = 1 crédito. Cada combo = 1 crédito. Fotos novas enviadas durante a criação de combo também consomem créditos. Exemplo: 15 fotos + 5 combos = 20 créditos.",
+    },
+    {
+      question: "O que acontece se eu atingir o limite de créditos do meu plano?",
+      answer: "Se você atingir o limite mensal de créditos, precisará aguardar até o próximo ciclo de renovação ou fazer upgrade para um plano superior para continuar criando fotos e combos.",
     },
     {
       question: "Posso fazer upgrade ou downgrade de plano?",

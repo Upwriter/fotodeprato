@@ -3,8 +3,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Layers, Loader2, X } from "lucide-react";
+import { Layers, Loader2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ComboPhotoUploader } from "./ComboPhotoUploader";
 
 interface Photo {
   id: string;
@@ -17,21 +19,34 @@ interface Photo {
 interface ComboCreatorProps {
   photos: Photo[];
   onCreateCombo: (params: { photoIds: string[]; comboName: string }) => Promise<void>;
+  onUploadPhoto: (file: File, dishName: string) => Promise<Photo>;
   isCreating: boolean;
+  userPlan: string;
+  remainingCredits?: number;
 }
 
-export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreatorProps) => {
+export const ComboCreator = ({ 
+  photos, 
+  onCreateCombo, 
+  onUploadPhoto,
+  isCreating, 
+  userPlan,
+  remainingCredits
+}: ComboCreatorProps) => {
   const [selectedPhotoIds, setSelectedPhotoIds] = useState<string[]>([]);
+  const [newFiles, setNewFiles] = useState<File[]>([]);
   const [comboName, setComboName] = useState("");
+  const [isOptimizingNew, setIsOptimizingNew] = useState(false);
 
   const completedPhotos = photos.filter(p => p.status === "completed");
+  const totalSelected = selectedPhotoIds.length + newFiles.length;
 
   const togglePhotoSelection = (photoId: string) => {
     setSelectedPhotoIds(prev => {
       if (prev.includes(photoId)) {
         return prev.filter(id => id !== photoId);
       }
-      if (prev.length >= 5) {
+      if (totalSelected >= 5) {
         return prev;
       }
       return [...prev, photoId];
@@ -39,17 +54,38 @@ export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreator
   };
 
   const handleCreateCombo = async () => {
-    if (selectedPhotoIds.length < 2) return;
-    if (!comboName.trim()) {
-      return;
-    }
+    if (totalSelected < 2 || !comboName.trim()) return;
 
-    await onCreateCombo({ photoIds: selectedPhotoIds, comboName: comboName.trim() });
-    setSelectedPhotoIds([]);
-    setComboName("");
+    try {
+      setIsOptimizingNew(true);
+      
+      // Optimize new photos first
+      const newPhotoIds: string[] = [];
+      for (const file of newFiles) {
+        const photo = await onUploadPhoto(file, comboName);
+        newPhotoIds.push(photo.id);
+      }
+
+      // Combine all photo IDs
+      const allPhotoIds = [...selectedPhotoIds, ...newPhotoIds];
+
+      // Create combo
+      await onCreateCombo({ photoIds: allPhotoIds, comboName: comboName.trim() });
+      
+      // Reset state
+      setSelectedPhotoIds([]);
+      setNewFiles([]);
+      setComboName("");
+    } finally {
+      setIsOptimizingNew(false);
+    }
   };
 
-  const canCreate = selectedPhotoIds.length >= 2 && selectedPhotoIds.length <= 5 && comboName.trim();
+  const canCreate = totalSelected >= 2 && totalSelected <= 5 && comboName.trim();
+  
+  // Calculate credit cost for Pro users
+  const creditCost = userPlan === 'pro' ? newFiles.length + 1 : 0;
+  const hasEnoughCredits = userPlan === 'unlimited' || (remainingCredits !== undefined && remainingCredits >= creditCost);
 
   return (
     <Card className="shadow-card">
@@ -59,10 +95,20 @@ export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreator
           Criar Combo
         </CardTitle>
         <CardDescription>
-          Combine de 2 a 5 fotos otimizadas em uma única composição profissional
+          Combine de 2 a 5 fotos (da galeria ou novas) em uma única composição profissional
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {userPlan === 'pro' && remainingCredits !== undefined && (
+          <Alert>
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Você tem {remainingCredits} crédito(s) restante(s). 
+              {creditCost > 0 && ` Esta operação usará ${creditCost} crédito(s) (${newFiles.length} foto(s) nova(s) + 1 combo).`}
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="space-y-2">
           <Label htmlFor="combo-name">Nome do Combo</Label>
           <Input
@@ -70,19 +116,19 @@ export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreator
             placeholder="Ex: Combo X-Burger"
             value={comboName}
             onChange={(e) => setComboName(e.target.value)}
-            disabled={isCreating}
+            disabled={isCreating || isOptimizingNew}
           />
         </div>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label>Selecione as fotos ({selectedPhotoIds.length}/5)</Label>
+            <Label>Selecione da Galeria ({selectedPhotoIds.length}/{5 - newFiles.length})</Label>
             {selectedPhotoIds.length > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setSelectedPhotoIds([])}
-                disabled={isCreating}
+                disabled={isCreating || isOptimizingNew}
               >
                 Limpar seleção
               </Button>
@@ -91,13 +137,13 @@ export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreator
 
           {completedPhotos.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
-              Você precisa ter pelo menos 2 fotos otimizadas para criar um combo
+              Você não tem fotos otimizadas na galeria. Adicione fotos novas abaixo.
             </p>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
               {completedPhotos.map((photo) => {
                 const isSelected = selectedPhotoIds.includes(photo.id);
-                const isDisabled = !isSelected && selectedPhotoIds.length >= 5;
+                const isDisabled = !isSelected && totalSelected >= 5;
 
                 return (
                   <div
@@ -130,19 +176,39 @@ export const ComboCreator = ({ photos, onCreateCombo, isCreating }: ComboCreator
           )}
         </div>
 
-        {selectedPhotoIds.length > 0 && selectedPhotoIds.length < 2 && (
+        <ComboPhotoUploader
+          onPhotosSelected={setNewFiles}
+          maxPhotos={5 - selectedPhotoIds.length}
+          disabled={isCreating || isOptimizingNew}
+        />
+
+        {totalSelected > 0 && totalSelected < 2 && (
           <p className="text-sm text-muted-foreground">
-            Selecione pelo menos mais {2 - selectedPhotoIds.length} foto(s)
+            Selecione pelo menos mais {2 - totalSelected} foto(s)
           </p>
+        )}
+
+        {!hasEnoughCredits && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription>
+              Créditos insuficientes. Você precisa de {creditCost} crédito(s) mas tem apenas {remainingCredits}.
+            </AlertDescription>
+          </Alert>
         )}
 
         <Button
           onClick={handleCreateCombo}
-          disabled={!canCreate || isCreating}
+          disabled={!canCreate || isCreating || isOptimizingNew || !hasEnoughCredits}
           className="w-full"
           size="lg"
         >
-          {isCreating ? (
+          {isOptimizingNew ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Otimizando fotos novas...
+            </>
+          ) : isCreating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Criando combo...

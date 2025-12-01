@@ -119,7 +119,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {profile.plan === "unlimited" && (
+          {(profile.plan === "pro" || profile.plan === "unlimited") && (
             <div className="space-y-8">
               <div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">Criar Combos</h2>
@@ -131,7 +131,10 @@ const Dashboard = () => {
               <ComboCreator
                 photos={photos}
                 onCreateCombo={createCombo}
+                onUploadPhoto={uploadPhoto}
                 isCreating={isCreating}
+                userPlan={profile.plan}
+                remainingCredits={profile.plan === "pro" ? remainingPhotos : undefined}
               />
 
               <ComboGallery
