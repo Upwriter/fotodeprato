@@ -5,6 +5,16 @@ import { Button } from "@/components/ui/button";
 import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { PhotoModal } from "./PhotoModal";
 import { PhotoProcessingLoader } from "./PhotoProcessingLoader";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Photo {
   id: string;
@@ -58,6 +68,7 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
 
 export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGalleryProps) => {
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const [photoToDelete, setPhotoToDelete] = useState<string | null>(null);
 
   const handleDownload = async (url: string, fileName: string) => {
     try {
@@ -123,8 +134,8 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
                     </h4>
                     <StatusBadge status={photo.status} error={photo.processing_error} />
                   </div>
-                  {photo.status === "completed" && photo.optimized_url && (
-                    <div className="flex gap-2">
+                  <div className="flex gap-2">
+                    {photo.status === "completed" && photo.optimized_url && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -140,19 +151,19 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
                         <Download className="h-3 w-3 mr-1" />
                         Baixar
                       </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDelete(photo.id);
-                        }}
-                        disabled={isDeleting}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  )}
+                    )}
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPhotoToDelete(photo.id);
+                      }}
+                      disabled={isDeleting}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
                   {photo.status === "failed" && photo.processing_error && (
                     <p className="text-xs text-destructive">{photo.processing_error}</p>
                   )}
@@ -164,14 +175,39 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
       </Card>
 
       {selectedPhoto && (
-      <PhotoModal
-        photo={selectedPhoto}
-        isOpen={!!selectedPhoto}
-        onClose={() => setSelectedPhoto(null)}
-        onDownload={handleDownload}
-        userPlan={userPlan}
-      />
+        <PhotoModal
+          photo={selectedPhoto}
+          isOpen={!!selectedPhoto}
+          onClose={() => setSelectedPhoto(null)}
+          onDownload={handleDownload}
+          userPlan={userPlan}
+        />
       )}
+
+      <AlertDialog open={!!photoToDelete} onOpenChange={() => setPhotoToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir esta foto? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (photoToDelete) {
+                  onDelete(photoToDelete);
+                  setPhotoToDelete(null);
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 };
