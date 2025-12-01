@@ -46,6 +46,41 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
     logStep("User authenticated", { userId: user.id, email: user.email });
 
+    // Check if user is admin - admins get unlimited plan for free
+    const { data: adminRole } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+
+    if (adminRole) {
+      logStep("Admin user detected, granting unlimited access");
+      
+      const oneYearFromNow = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      
+      // Update profile to unlimited
+      await supabaseClient
+        .from("profiles")
+        .update({
+          plan: "unlimited",
+          plan_renew_date: oneYearFromNow,
+        })
+        .eq("id", user.id);
+      
+      logStep("Admin profile updated to unlimited");
+
+      return new Response(JSON.stringify({
+        subscribed: true,
+        plan: "unlimited",
+        subscription_end: oneYearFromNow
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 200,
+      });
+    }
+
+    // If not admin, proceed with normal Stripe subscription check
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
     const customers = await stripe.customers.list({ email: user.email, limit: 1 });
     
