@@ -134,13 +134,34 @@ serve(async (req) => {
       throw new Error('Algumas fotos não foram encontradas');
     }
 
+    // Helper function to convert ArrayBuffer to base64 using chunks
+    function arrayBufferToBase64(buffer: ArrayBuffer): string {
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 32768; // 32KB chunks to avoid stack overflow
+      let binary = '';
+      
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode.apply(null, Array.from(chunk));
+      }
+      
+      return btoa(binary);
+    }
+
     // Convert images to base64
+    console.log('[CREATE-COMBO] Converting', photos.length, 'images to base64');
     const imageContents = await Promise.all(
-      photos.map(async (photo) => {
+      photos.map(async (photo, index) => {
         const imageUrl = photo.optimized_url || photo.original_url;
+        console.log(`[CREATE-COMBO] Fetching image ${index + 1}:`, imageUrl);
         const response = await fetch(imageUrl);
         const arrayBuffer = await response.arrayBuffer();
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+        const imageSizeKB = (arrayBuffer.byteLength / 1024).toFixed(2);
+        console.log(`[CREATE-COMBO] Image ${index + 1} size: ${imageSizeKB} KB`);
+        
+        const base64 = arrayBufferToBase64(arrayBuffer);
+        console.log(`[CREATE-COMBO] Image ${index + 1} converted to base64`);
+        
         return {
           type: "image_url",
           image_url: {
@@ -150,7 +171,7 @@ serve(async (req) => {
       })
     );
 
-    console.log('[CREATE-COMBO] Images converted to base64');
+    console.log('[CREATE-COMBO] All images converted to base64 successfully');
 
     // Call Lovable AI
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
@@ -265,7 +286,39 @@ serve(async (req) => {
 
   } catch (error) {
     console.error('[CREATE-COMBO] Error:', error);
+    console.error('[CREATE-COMBO] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+    
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    
+    // Try to update combo status to failed if we have a combo ID
+    try {
+      const { photoIds } = await req.json().catch(() => ({}));
+      if (photoIds) {
+        const authHeader = req.headers.get('authorization');
+        const supabase = createClient(
+          Deno.env.get('SUPABASE_URL') ?? '',
+          Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+          { global: { headers: { Authorization: authHeader || '' } } }
+        );
+        
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          await supabase
+            .from('combo_photos')
+            .update({ 
+              status: 'failed',
+              processing_error: errorMessage 
+            })
+            .eq('user_id', user.id)
+            .eq('status', 'processing')
+            .order('created_at', { ascending: false })
+            .limit(1);
+        }
+      }
+    } catch (updateError) {
+      console.error('[CREATE-COMBO] Failed to update combo status:', updateError);
+    }
+    
     return new Response(
       JSON.stringify({ error: errorMessage }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
