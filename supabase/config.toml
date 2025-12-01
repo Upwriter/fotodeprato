@@ -1,5 +1,8 @@
 project_id = "ckayvpgwtevhdzeoljdc"
 
+[functions.admin-stats]
+verify_jwt = true
+
 [functions.optimize-photo]
 verify_jwt = true
 
