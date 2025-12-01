@@ -1,7 +1,18 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Download, Trash2, Layers, Loader2, CheckCircle, XCircle, Clock } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface Combo {
   id: string;
@@ -53,6 +64,8 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
 };
 
 export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps) => {
+  const [comboToDelete, setComboToDelete] = useState<string | null>(null);
+
   const handleDownload = async (url: string, fileName: string) => {
     try {
       const response = await fetch(url);
@@ -121,8 +134,8 @@ export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps
                 <p className="text-xs text-muted-foreground">
                   {combo.source_photo_ids.length} fotos combinadas
                 </p>
-                {combo.status === "completed" && combo.combo_url && (
-                  <div className="flex gap-2">
+                <div className="flex gap-2">
+                  {combo.status === "completed" && combo.combo_url && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -137,16 +150,16 @@ export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps
                       <Download className="h-3 w-3 mr-1" />
                       Baixar
                     </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => onDelete(combo.id)}
-                      disabled={isDeleting}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
-                )}
+                  )}
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setComboToDelete(combo.id)}
+                    disabled={isDeleting}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
                 {combo.status === "failed" && combo.processing_error && (
                   <p className="text-xs text-destructive">{combo.processing_error}</p>
                 )}
@@ -155,6 +168,31 @@ export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps
           ))}
         </div>
       </CardContent>
+
+      <AlertDialog open={!!comboToDelete} onOpenChange={() => setComboToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir este combo? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (comboToDelete) {
+                  onDelete(comboToDelete);
+                  setComboToDelete(null);
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 };
