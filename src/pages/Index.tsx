@@ -148,6 +148,13 @@ const Index = () => {
                 </div>
               </div>
             </div>
+            <div className="text-center mt-12">
+              <Button size="lg" variant="outline" asChild>
+                <Link to="/catalogo">
+                  Ver Mais Exemplos <ArrowRight className="ml-2" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
