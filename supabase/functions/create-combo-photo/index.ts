@@ -1,0 +1,250 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+const COMBO_PHOTOGRAPHY_PROMPT = `Aja como um Diretor de Arte e Fotógrafo Profissional de Food Styling, especializado em composições de combos promocionais para Instagram e cardápios digitais de delivery.
+
+OBJETIVO: Criar UMA ÚNICA imagem profissional combinando TODOS os itens enviados em uma composição harmoniosa e vendedora, no formato quadrado 1080x1080px ideal para Instagram.
+
+REGRAS CRÍTICAS:
+1. PRESERVAÇÃO TOTAL: Mantenha cada alimento/bebida EXATAMENTE como está na foto original - não modifique, adicione ou remova ingredientes
+2. COMPOSIÇÃO UNIFICADA: Organize todos os itens em uma única cena como se fossem fotografados juntos em uma sessão profissional
+3. HIERARQUIA VISUAL: O prato principal (maior item de comida) deve ser o protagonista, itens complementares (bebidas, acompanhamentos) posicionados de forma a não competir mas complementar
+4. FUNDO PROFISSIONAL: Use um fundo neutro e sofisticado (madeira escura texturizada, mármore, concreto cinza ou pedra escura) que unifique visualmente todos os elementos
+
+DIRETRIZES DE COMPOSIÇÃO:
+- Arranjo: Crie uma composição triangular ou diagonal dinâmica que guie o olhar
+- Escala: Mantenha proporções realistas entre os itens (ex: lata de cerveja deve ter tamanho proporcional ao prato)
+- Profundidade: Posicione itens em diferentes planos para criar interesse visual
+- Espaço: Deixe respiro entre os elementos, evitando sobreposição que prejudique a visualização
+
+ILUMINAÇÃO UNIFICADA:
+- Aplique iluminação lateral suave e consistente em TODOS os itens, como se estivessem na mesma sessão fotográfica
+- Sombras suaves e uniformes na mesma direção
+- Remova sombras duras ou inconsistentes das fotos originais
+- Adicione reflexos sutis e brilhos que transmitam frescor
+
+TRATAMENTO DE IMAGEM:
+- Saturação seletiva: Realce vermelhos (carnes), verdes (vegetais), dourados (pães, frituras)
+- Temperatura: Cores quentes e apetitosas
+- Nitidez: Foco nítido nos pontos de interesse de cada item
+- Se houver bebidas com embalagem, adicione gotículas de água para transmitir frescor
+- Desfoque suave no fundo (bokeh) para destacar o combo
+
+FORMATO DE SAÍDA:
+- Dimensão: 1080x1080px (quadrado perfeito para Instagram)
+- O combo deve preencher bem o quadro, centralizado
+- Margem mínima de respiro ao redor
+
+Gere uma imagem final que pareça uma foto profissional de estúdio de um combo promocional, maximizando o apelo visual e o desejo de compra, mantendo total fidelidade aos itens originais enviados.`;
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const authHeader = req.headers.get('authorization');
+    if (!authHeader) {
+      throw new Error('Missing authorization header');
+    }
+
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      {
+        global: {
+          headers: { Authorization: authHeader },
+        },
+      }
+    );
+
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) {
+      throw new Error('Unauthorized');
+    }
+
+    console.log('[CREATE-COMBO] User authenticated:', user.id);
+
+    // Verify user has unlimited plan
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('plan')
+      .eq('id', user.id)
+      .single();
+
+    if (!profile || profile.plan !== 'unlimited') {
+      return new Response(
+        JSON.stringify({ error: 'Esta funcionalidade é exclusiva do plano Ilimitado' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const { photoIds, comboName } = await req.json();
+
+    if (!photoIds || !Array.isArray(photoIds) || photoIds.length < 2 || photoIds.length > 5) {
+      return new Response(
+        JSON.stringify({ error: 'Selecione entre 2 e 5 fotos' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    console.log('[CREATE-COMBO] Creating combo with', photoIds.length, 'photos');
+
+    // Create combo record
+    const { data: combo, error: comboError } = await supabase
+      .from('combo_photos')
+      .insert({
+        user_id: user.id,
+        combo_name: comboName,
+        source_photo_ids: photoIds,
+        status: 'processing'
+      })
+      .select()
+      .single();
+
+    if (comboError) throw comboError;
+
+    console.log('[CREATE-COMBO] Combo record created:', combo.id);
+
+    // Fetch photo URLs
+    const { data: photos, error: photosError } = await supabase
+      .from('photos')
+      .select('id, optimized_url, original_url')
+      .in('id', photoIds)
+      .eq('user_id', user.id);
+
+    if (photosError) throw photosError;
+
+    if (photos.length !== photoIds.length) {
+      throw new Error('Algumas fotos não foram encontradas');
+    }
+
+    // Convert images to base64
+    const imageContents = await Promise.all(
+      photos.map(async (photo) => {
+        const imageUrl = photo.optimized_url || photo.original_url;
+        const response = await fetch(imageUrl);
+        const arrayBuffer = await response.arrayBuffer();
+        const base64 = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+        return {
+          type: "image_url",
+          image_url: {
+            url: `data:image/jpeg;base64,${base64}`
+          }
+        };
+      })
+    );
+
+    console.log('[CREATE-COMBO] Images converted to base64');
+
+    // Call Lovable AI
+    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
+    if (!LOVABLE_API_KEY) {
+      throw new Error('LOVABLE_API_KEY not configured');
+    }
+
+    const aiResponse = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'google/gemini-3-pro-image-preview',
+        messages: [
+          {
+            role: 'user',
+            content: [
+              {
+                type: "text",
+                text: COMBO_PHOTOGRAPHY_PROMPT
+              },
+              ...imageContents
+            ]
+          }
+        ],
+        modalities: ["image", "text"]
+      }),
+    });
+
+    if (!aiResponse.ok) {
+      const errorText = await aiResponse.text();
+      console.error('[CREATE-COMBO] AI API error:', aiResponse.status, errorText);
+      
+      if (aiResponse.status === 429) {
+        throw new Error('Limite de requisições atingido. Tente novamente em alguns minutos.');
+      }
+      if (aiResponse.status === 402) {
+        throw new Error('Créditos insuficientes. Entre em contato com o suporte.');
+      }
+      throw new Error(`AI API error: ${aiResponse.status}`);
+    }
+
+    const aiData = await aiResponse.json();
+    const generatedImageUrl = aiData.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+
+    if (!generatedImageUrl) {
+      throw new Error('Nenhuma imagem gerada pela IA');
+    }
+
+    console.log('[CREATE-COMBO] AI generated combo image');
+
+    // Upload to storage
+    const base64Data = generatedImageUrl.split(',')[1];
+    const imageBuffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+    
+    const fileName = `combo-${combo.id}.jpg`;
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('photos')
+      .upload(fileName, imageBuffer, {
+        contentType: 'image/jpeg',
+        upsert: true
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('photos')
+      .getPublicUrl(fileName);
+
+    console.log('[CREATE-COMBO] Image uploaded to storage');
+
+    // Update combo record
+    const { error: updateError } = await supabase
+      .from('combo_photos')
+      .update({
+        combo_url: publicUrl,
+        status: 'completed'
+      })
+      .eq('id', combo.id);
+
+    if (updateError) throw updateError;
+
+    console.log('[CREATE-COMBO] Combo completed successfully');
+
+    return new Response(
+      JSON.stringify({ 
+        success: true, 
+        combo: {
+          ...combo,
+          combo_url: publicUrl,
+          status: 'completed'
+        }
+      }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+
+  } catch (error) {
+    console.error('[CREATE-COMBO] Error:', error);
+    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+    return new Response(
+      JSON.stringify({ error: errorMessage }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+});
