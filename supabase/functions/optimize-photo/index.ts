@@ -44,6 +44,8 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let photoId: string | undefined;
+  
   try {
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -62,7 +64,10 @@ serve(async (req) => {
       throw new Error("Unauthorized");
     }
 
-    const { photoId, imageUrl, backgroundType } = await req.json();
+    const requestBody = await req.json();
+    photoId = requestBody.photoId;
+    const imageUrl = requestBody.imageUrl;
+    const backgroundType = requestBody.backgroundType;
 
     if (!photoId || !imageUrl) {
       throw new Error("Missing photoId or imageUrl");
@@ -233,9 +238,8 @@ serve(async (req) => {
     const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
 
     // Try to update photo status to failed
-    try {
-      const { photoId } = await req.json();
-      if (photoId) {
+    if (photoId) {
+      try {
         const supabaseClient = createClient(
           Deno.env.get("SUPABASE_URL") ?? "",
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
@@ -248,9 +252,9 @@ serve(async (req) => {
             processing_error: errorMessage,
           })
           .eq("id", photoId);
+      } catch (updateError) {
+        console.error("Failed to update error status:", updateError);
       }
-    } catch (updateError) {
-      console.error("Failed to update error status:", updateError);
     }
 
     return new Response(
