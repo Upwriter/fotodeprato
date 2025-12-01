@@ -47,8 +47,14 @@ serve(async (req) => {
       });
     }
 
-    // Also verify the user has admin role in the database
-    const { data: roleData } = await supabase
+    // Create admin client to bypass RLS for role verification
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Verify the user has admin role in the database using admin client
+    const { data: roleData } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
@@ -66,7 +72,7 @@ serve(async (req) => {
     console.log("Admin access granted to:", user.email);
 
     // Fetch all profiles with their photo counts
-    const { data: profiles, error: profilesError } = await supabase
+    const { data: profiles, error: profilesError } = await supabaseAdmin
       .from("profiles")
       .select("id, plan, photos_used_this_month, referrals_made, created_at");
 
@@ -75,19 +81,13 @@ serve(async (req) => {
     }
 
     // Fetch all photos
-    const { data: photos, error: photosError } = await supabase
+    const { data: photos, error: photosError } = await supabaseAdmin
       .from("photos")
       .select("id, status, created_at");
 
     if (photosError) {
       throw photosError;
     }
-
-    // Fetch user emails from auth.users using service role
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
-    );
 
     const { data: { users }, error: usersError } = await supabaseAdmin.auth.admin.listUsers();
 
