@@ -21,6 +21,7 @@ import PoderCoresFotografia from "./pages/blog/PoderCoresFotografia";
 import IluminacaoPerfeita from "./pages/blog/IluminacaoPerfeita";
 import MenuDigitalDelivery from "./pages/blog/MenuDigitalDelivery";
 import InstagramParaRestaurantes from "./pages/blog/InstagramParaRestaurantes";
+import Catalogo from "./pages/Catalogo";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ const App = () => (
             <Route path="/blog/menu-digital-delivery" element={<MenuDigitalDelivery />} />
             <Route path="/blog/instagram-para-restaurantes" element={<InstagramParaRestaurantes />} />
             <Route path="/planos" element={<Planos />} />
+            <Route path="/catalogo" element={<Catalogo />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/referral/:code" element={<Referral />} />
             <Route path="/contato" element={<Contato />} />
