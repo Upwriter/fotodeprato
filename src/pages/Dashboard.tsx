@@ -28,7 +28,7 @@ const PLAN_LIMITS: Record<string, number> = {
 const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: profile, isLoading: profileLoading } = useProfile();
-  const { photos, isLoading: photosLoading, uploadPhoto, isUploading, deletePhoto, isDeleting } = usePhotos();
+  const { photos, isLoading: photosLoading, uploadPhoto, uploadPhotoAsync, isUploading, deletePhoto, isDeleting } = usePhotos();
   const { combos, createCombo, isCreating, deleteCombo, isDeleting: isDeletingCombo } = useCombos();
   usePhotoNotifications();
 
@@ -62,6 +62,11 @@ const Dashboard = () => {
   const bonusPhotos = Math.min(profile.referrals_made, maxReferrals);
   const totalLimit = profile.plan === "unlimited" ? 999 : limit + bonusPhotos;
   const remainingPhotos = totalLimit - profile.photos_used_this_month;
+
+  // Wrapper function to adapt uploadPhoto for ComboCreator
+  const handleUploadForCombo = async (file: File, dishName: string) => {
+    return await uploadPhotoAsync({ file, dishName });
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -131,7 +136,7 @@ const Dashboard = () => {
               <ComboCreator
                 photos={photos}
                 onCreateCombo={createCombo}
-                onUploadPhoto={uploadPhoto}
+                onUploadPhoto={handleUploadForCombo}
                 isCreating={isCreating}
                 userPlan={profile.plan}
                 remainingCredits={profile.plan === "pro" ? remainingPhotos : undefined}

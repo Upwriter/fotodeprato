@@ -148,6 +148,7 @@ export const usePhotos = () => {
     photos: photosQuery.data ?? [],
     isLoading: photosQuery.isLoading,
     uploadPhoto: uploadMutation.mutate,
+    uploadPhotoAsync: uploadMutation.mutateAsync,
     isUploading: uploadMutation.isPending,
     deletePhoto: deleteMutation.mutate,
     isDeleting: deleteMutation.isPending,
