@@ -1,4 +1,4 @@
-import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity, Loader2 } from "lucide-react";
+import { Check, Download, ImagePlus, Instagram, Users, Sparkles, Infinity, Loader2, Layers } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,7 @@ import { useState } from "react";
 const PRICE_IDS: Record<string, string> = {
   starter: "price_1SZHhvG41LcApAexEEA6LARA",
   pro: "price_1SZHiSG41LcApAexJ61P0TKx",
-  unlimited: "price_NOVO_PRECO_69_90", // Precisa ser atualizado com o novo price_id do Stripe
+  unlimited: "price_1SZcgiG41LcApAex4XQXAoen",
 };
 
 const Planos = () => {
