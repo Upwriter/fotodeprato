@@ -16,7 +16,17 @@ export const ComboPhotoUploader = ({ onPhotosSelected, maxPhotos, disabled }: Co
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    const newFiles = [...selectedFiles, ...files].slice(0, maxPhotos);
+    
+    // Validate file size (10MB max per file)
+    const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+    const invalidFiles = files.filter(file => file.size > maxSize);
+    
+    if (invalidFiles.length > 0) {
+      alert(`${invalidFiles.length} arquivo(s) excede(m) o tamanho máximo de 10MB e foi(foram) removido(s).`);
+    }
+    
+    const validFiles = files.filter(file => file.size <= maxSize);
+    const newFiles = [...selectedFiles, ...validFiles].slice(0, maxPhotos);
     setSelectedFiles(newFiles);
     onPhotosSelected(newFiles);
   };
