@@ -4,8 +4,11 @@ import { PhotoUpload } from "@/components/dashboard/PhotoUpload";
 import { PhotoGallery } from "@/components/dashboard/PhotoGallery";
 import { ReferralCard } from "@/components/dashboard/ReferralCard";
 import { MonthlyResetInfo } from "@/components/dashboard/MonthlyResetInfo";
+import { ComboCreator } from "@/components/dashboard/ComboCreator";
+import { ComboGallery } from "@/components/dashboard/ComboGallery";
 import { useProfile } from "@/hooks/useProfile";
 import { usePhotos } from "@/hooks/usePhotos";
+import { useCombos } from "@/hooks/useCombos";
 import { usePhotoNotifications } from "@/hooks/usePhotoNotifications";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -26,6 +29,7 @@ const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { photos, isLoading: photosLoading, uploadPhoto, isUploading, deletePhoto, isDeleting } = usePhotos();
+  const { combos, createCombo, isCreating, deleteCombo, isDeleting: isDeletingCombo } = useCombos();
   usePhotoNotifications();
 
   useEffect(() => {
@@ -114,6 +118,29 @@ const Dashboard = () => {
               />
             </div>
           </div>
+
+          {profile.plan === "unlimited" && (
+            <div className="space-y-8">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Criar Combos</h2>
+                <p className="text-muted-foreground">
+                  Combine suas fotos em composições profissionais para Instagram
+                </p>
+              </div>
+              
+              <ComboCreator
+                photos={photos}
+                onCreateCombo={createCombo}
+                isCreating={isCreating}
+              />
+
+              <ComboGallery
+                combos={combos}
+                onDelete={deleteCombo}
+                isDeleting={isDeletingCombo}
+              />
+            </div>
+          )}
         </div>
       </main>
 

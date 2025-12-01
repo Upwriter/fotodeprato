@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      combo_photos: {
+        Row: {
+          combo_name: string | null
+          combo_url: string | null
+          created_at: string
+          id: string
+          processing_error: string | null
+          source_photo_ids: string[]
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          combo_name?: string | null
+          combo_url?: string | null
+          created_at?: string
+          id?: string
+          processing_error?: string | null
+          source_photo_ids: string[]
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          combo_name?: string | null
+          combo_url?: string | null
+          created_at?: string
+          id?: string
+          processing_error?: string | null
+          source_photo_ids?: string[]
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       photos: {
         Row: {
           background_type: string | null
