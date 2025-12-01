@@ -86,7 +86,16 @@ serve(async (req) => {
     const imageResponse = await fetch(imageUrl);
     const imageBlob = await imageResponse.blob();
     const arrayBuffer = await imageBlob.arrayBuffer();
-    const base64Image = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+    
+    // Convert ArrayBuffer to base64 in chunks to avoid stack overflow on large images
+    const bytes = new Uint8Array(arrayBuffer);
+    let binary = '';
+    const chunkSize = 0x8000; // 32KB chunks - safe for large images
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const chunk = bytes.subarray(i, i + chunkSize);
+      binary += String.fromCharCode.apply(null, Array.from(chunk));
+    }
+    const base64Image = btoa(binary);
 
     // Call Lovable AI for image optimization using google/gemini-3-pro-image-preview
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
