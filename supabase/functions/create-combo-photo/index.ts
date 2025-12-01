@@ -70,18 +70,28 @@ serve(async (req) => {
 
     console.log('[CREATE-COMBO] User authenticated:', user.id);
 
-    // Verify user has unlimited plan
+    // Verify user has pro or unlimited plan
     const { data: profile } = await supabase
       .from('profiles')
-      .select('plan')
+      .select('plan, photos_used_this_month')
       .eq('id', user.id)
       .single();
 
-    if (!profile || profile.plan !== 'unlimited') {
+    if (!profile || !['pro', 'unlimited'].includes(profile.plan)) {
       return new Response(
-        JSON.stringify({ error: 'Esta funcionalidade é exclusiva do plano Ilimitado' }),
+        JSON.stringify({ error: 'Esta funcionalidade é exclusiva dos planos Pro e Ilimitado' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    // For Pro plan, check credits
+    if (profile.plan === 'pro') {
+      if (profile.photos_used_this_month >= 20) {
+        return new Response(
+          JSON.stringify({ error: 'Você atingiu o limite de 20 créditos do plano Pro este mês' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     const { photoIds, comboName } = await req.json();
@@ -224,6 +234,20 @@ serve(async (req) => {
       .eq('id', combo.id);
 
     if (updateError) throw updateError;
+
+    // Increment photos_used_this_month for Pro plan users
+    if (profile.plan === 'pro') {
+      const { error: creditError } = await supabase
+        .from('profiles')
+        .update({ photos_used_this_month: profile.photos_used_this_month + 1 })
+        .eq('id', user.id);
+
+      if (creditError) {
+        console.error('[CREATE-COMBO] Error updating credits:', creditError);
+      } else {
+        console.log('[CREATE-COMBO] Credits decremented for Pro user');
+      }
+    }
 
     console.log('[CREATE-COMBO] Combo completed successfully');
 
