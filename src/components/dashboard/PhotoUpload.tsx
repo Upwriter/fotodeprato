@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,8 +24,20 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos, userPlan }
   const [dishName, setDishName] = useState("");
   const [backgroundType, setBackgroundType] = useState<BackgroundType>("none");
   const [isDragging, setIsDragging] = useState(false);
+  const wasUploading = useRef(false);
 
   const isProPlan = userPlan === "pro" || userPlan === "unlimited";
+
+  // Limpar formulário após upload completar
+  useEffect(() => {
+    if (!isUploading && wasUploading.current) {
+      setSelectedFile(null);
+      setPreview(null);
+      setDishName("");
+      setBackgroundType("none");
+    }
+    wasUploading.current = isUploading;
+  }, [isUploading]);
 
   const handleFileSelect = useCallback((file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -103,10 +115,6 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos, userPlan }
     }
 
     onUpload({ file: selectedFile, dishName, backgroundType: isProPlan ? backgroundType : undefined });
-    setSelectedFile(null);
-    setPreview(null);
-    setDishName("");
-    setBackgroundType("none");
   };
 
   const handleClear = () => {
