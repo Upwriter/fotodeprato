@@ -53,15 +53,21 @@ serve(async (req) => {
       throw new Error('Missing authorization header');
     }
 
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      {
-        global: {
-          headers: { Authorization: authHeader },
-        },
-      }
-    );
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+    {
+      global: {
+        headers: { Authorization: authHeader },
+      },
+    }
+  );
+
+  // Admin client for storage operations (bypasses RLS)
+  const supabaseAdmin = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  );
 
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) {
@@ -174,8 +180,8 @@ serve(async (req) => {
         const base64Data = newPhotoFiles[i].split(',')[1];
         const imageBuffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
         
-        const fileName = `combo-raw-${combo.id}-${i}.jpg`;
-        const { error: uploadError } = await supabase.storage
+        const fileName = `${user.id}/combo-raw-${combo.id}-${i}.jpg`;
+        const { error: uploadError } = await supabaseAdmin.storage
           .from('photos')
           .upload(fileName, imageBuffer, {
             contentType: 'image/jpeg',
@@ -184,7 +190,7 @@ serve(async (req) => {
 
         if (uploadError) throw uploadError;
 
-        const { data: { publicUrl } } = supabase.storage
+        const { data: { publicUrl } } = supabaseAdmin.storage
           .from('photos')
           .getPublicUrl(fileName);
         
@@ -287,8 +293,8 @@ serve(async (req) => {
     const base64Data = generatedImageUrl.split(',')[1];
     const imageBuffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
     
-    const fileName = `combo-${combo.id}.jpg`;
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const fileName = `${user.id}/combo-${combo.id}.jpg`;
+    const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
       .from('photos')
       .upload(fileName, imageBuffer, {
         contentType: 'image/jpeg',
@@ -297,7 +303,7 @@ serve(async (req) => {
 
     if (uploadError) throw uploadError;
 
-    const { data: { publicUrl } } = supabase.storage
+    const { data: { publicUrl } } = supabaseAdmin.storage
       .from('photos')
       .getPublicUrl(fileName);
 
