@@ -217,11 +217,11 @@ const Index = () => {
             ))}
           </div>
           
-          {/* Video demonstrativo */}
+          {/* Video demonstrativo - estilo VSL */}
           <div className="mt-12 max-w-4xl mx-auto">
             <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl bg-muted">
               <iframe
-                src="https://www.youtube.com/embed/OCJTBTfjuhM"
+                src="https://www.youtube.com/embed/OCJTBTfjuhM?controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3"
                 className="w-full h-full"
                 title="Como usar o Foto de Prato"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
