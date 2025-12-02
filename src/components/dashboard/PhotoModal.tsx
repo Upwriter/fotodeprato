@@ -125,8 +125,8 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl">
-        <DialogHeader>
+      <DialogContent className="max-w-6xl max-h-[90vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center justify-between">
             <span>{photo.dish_name || "Foto"}</span>
             <Button
@@ -145,8 +145,8 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
           </DialogTitle>
         </DialogHeader>
 
-        <Tabs defaultValue="comparison" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+        <Tabs defaultValue="comparison" className="w-full flex flex-col min-h-0 flex-1">
+          <TabsList className="grid w-full grid-cols-4 flex-shrink-0">
             <TabsTrigger value="comparison">Comparação</TabsTrigger>
             <TabsTrigger value="original">Original</TabsTrigger>
             <TabsTrigger value="optimized">Otimizada</TabsTrigger>
@@ -205,11 +205,11 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
           </TabsContent>
 
           {userPlan === "unlimited" && (
-            <TabsContent value="instagram" className="mt-4">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-4">
                 {/* Template Form */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Personalizar Foto Instagram</h3>
+                <div className="space-y-3">
+                  <h3 className="text-base font-semibold sticky top-0 bg-background py-2 z-10">Personalizar Foto Instagram</h3>
                   <InstagramTemplateForm
                     onGenerate={optimizeForInstagram}
                     isGenerating={isOptimizingForInstagram}
@@ -218,10 +218,10 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                 </div>
 
                 {/* Preview and Download */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Preview</h3>
+                <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
+                  <h3 className="text-base font-semibold">Preview</h3>
                   {instagramUrl ? (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       <div className="aspect-square rounded-lg overflow-hidden border">
                         <img
                           src={instagramUrl}
@@ -245,8 +245,8 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                   ) : (
                     <div className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center bg-muted/20">
                       <div className="text-center space-y-2 px-4">
-                        <Sparkles className="h-12 w-12 mx-auto text-muted-foreground/50" />
-                        <p className="text-sm text-muted-foreground">
+                        <Sparkles className="h-8 w-8 mx-auto text-muted-foreground/50" />
+                        <p className="text-xs text-muted-foreground">
                           Preencha o formulário e clique em "Gerar Foto Instagram"
                         </p>
                       </div>
@@ -254,9 +254,9 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                   )}
 
                   {/* Captions Section */}
-                  <div className="space-y-3 pt-6 border-t">
+                  <div className="space-y-2 pt-4 border-t">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-semibold">Legendas IA</h4>
+                      <h4 className="text-sm font-semibold">Legendas IA</h4>
                       {!captions.length && (
                         <Button
                           size="sm"
@@ -264,18 +264,18 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                           onClick={generateCaptions}
                           disabled={isGeneratingCaptions}
                         >
-                          <Sparkles className="h-4 w-4 mr-2" />
+                          <Sparkles className="h-3 w-3 mr-1" />
                           {isGeneratingCaptions ? "Gerando..." : "Gerar"}
                         </Button>
                       )}
                     </div>
 
                     {captions.length > 0 ? (
-                      <div className="space-y-2 max-h-80 overflow-y-auto">
+                      <div className="space-y-2 max-h-60 overflow-y-auto">
                         {captions.map((caption, index) => (
                           <div
                             key={index}
-                            className="p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors text-sm"
+                            className="p-2 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <p className="flex-1 whitespace-pre-wrap text-xs">{caption}</p>
@@ -283,7 +283,7 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                                 size="sm"
                                 variant="ghost"
                                 onClick={() => copyCaption(caption, index)}
-                                className="flex-shrink-0 h-7 w-7 p-0"
+                                className="flex-shrink-0 h-6 w-6 p-0"
                               >
                                 {copiedIndex === index ? (
                                   <Check className="h-3 w-3" />
@@ -296,7 +296,7 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                         ))}
                       </div>
                     ) : (
-                      <p className="text-xs text-muted-foreground text-center py-4">
+                      <p className="text-xs text-muted-foreground text-center py-3">
                         Gere legendas criativas para o Instagram
                       </p>
                     )}
