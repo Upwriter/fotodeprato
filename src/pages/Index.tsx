@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight, Palette, Layers, Instagram, PenTool, Quote, Star, User } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import heroFood from "@/assets/hero-food.jpg";
 import beforeImage from "@/assets/before.jpg";
 import afterImage from "@/assets/after.jpg";
@@ -95,6 +96,11 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Foto de Prato - Otimização Profissional de Fotos de Cardápio com IA"
+        description="Transforme fotos de cardápio em imagens profissionais que aumentam suas vendas em até 50%. IA especializada em fotografia gastronômica para restaurantes e delivery."
+        url="https://www.fotodeprato.com.br/"
+      />
       <Header />
       
       {/* Hero Section */}

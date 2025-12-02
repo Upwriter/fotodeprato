@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const IluminacaoPerfeita = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Iluminação Perfeita: O Segredo das Fotos Profissionais"
+        description="Aprenda os princípios básicos de iluminação que fazem toda a diferença em fotos de alimentos para seu cardápio."
+        url="https://www.fotodeprato.com.br/blog/iluminacao-perfeita"
+        type="article"
+        publishedTime="2024-12-05"
+        author="Ana Silva"
+      />
       <Header />
       
       <article className="pt-32 pb-20 px-4">

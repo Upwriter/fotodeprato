@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Target, Heart, Zap } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const Sobre = () => {
   const team = [
@@ -51,6 +52,11 @@ const Sobre = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Sobre Nós - Foto de Prato"
+        description="Conheça a história do Foto de Prato. Nascemos para democratizar a fotografia profissional de alimentos usando inteligência artificial."
+        url="https://www.fotodeprato.com.br/sobre"
+      />
       <Header />
       
       {/* Hero Section */}
