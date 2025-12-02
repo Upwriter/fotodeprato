@@ -70,27 +70,27 @@ const Index = () => {
       <Header />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
+      <section className="pt-24 sm:pt-32 pb-12 sm:pb-20 px-4">
         <div className="container mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6 animate-in fade-in slide-in-from-left duration-700">
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
+            <div className="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-left duration-700">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
                 Transforme Fotos de Cardápio em{" "}
                 <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                   Vendas Reais
                 </span>
               </h1>
-              <p className="text-xl text-muted-foreground">
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
                 IA especializada em fotografia gastronômica que aumenta suas vendas em até 50%.
                 Sem alterar seus pratos, apenas otimizando a qualidade visual.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button size="lg" asChild className="text-lg">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                <Button size="lg" asChild className="text-base sm:text-lg h-12 sm:h-auto w-full sm:w-auto">
                   <Link to="/auth">
                     Começar Agora <ArrowRight className="ml-2" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="text-lg">
+                <Button size="lg" variant="outline" asChild className="text-base sm:text-lg h-12 sm:h-auto w-full sm:w-auto">
                   <Link to="/sobre">Saiba Mais</Link>
                 </Button>
               </div>
@@ -101,11 +101,12 @@ const Index = () => {
                   src={heroFood} 
                   alt="Foto profissional de hambúrguer gourmet" 
                   className="w-full h-auto"
+                  loading="lazy"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 bg-primary text-primary-foreground p-4 rounded-lg shadow-xl">
-                <p className="text-2xl font-bold">+50%</p>
-                <p className="text-sm">Aumento em vendas</p>
+              <div className="absolute -bottom-4 -left-4 bg-primary text-primary-foreground p-3 sm:p-4 rounded-lg shadow-xl">
+                <p className="text-xl sm:text-2xl font-bold">+50%</p>
+                <p className="text-xs sm:text-sm">Aumento em vendas</p>
               </div>
             </div>
           </div>
@@ -113,24 +114,25 @@ const Index = () => {
       </section>
 
       {/* Before/After Section */}
-      <section className="py-20 px-4 bg-muted/30">
+      <section className="py-12 sm:py-20 px-4 bg-muted/30">
         <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Veja a Diferença</h2>
-            <p className="text-xl text-muted-foreground">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Veja a Diferença</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
               A mesma foto, transformada por nossa IA especializada
             </p>
           </div>
           <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
               <div className="space-y-4">
                 <div className="relative">
                   <img 
                     src={beforeImage} 
                     alt="Foto antes da otimização" 
                     className="w-full rounded-2xl shadow-2xl"
+                    loading="lazy"
                   />
-                  <div className="absolute top-4 left-4 bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-bold">
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-destructive text-destructive-foreground px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-bold text-sm sm:text-base">
                     ANTES
                   </div>
                 </div>
@@ -141,15 +143,16 @@ const Index = () => {
                     src={afterImage} 
                     alt="Foto depois da otimização com Foto de Prato" 
                     className="w-full rounded-2xl shadow-2xl"
+                    loading="lazy"
                   />
-                  <div className="absolute top-4 left-4 bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-bold">
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-secondary text-secondary-foreground px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg font-bold text-sm sm:text-base">
                     DEPOIS
                   </div>
                 </div>
               </div>
             </div>
-            <div className="text-center mt-12">
-              <Button size="lg" variant="outline" asChild>
+            <div className="text-center mt-8 sm:mt-12">
+              <Button size="lg" variant="outline" asChild className="w-full sm:w-auto h-12 sm:h-auto">
                 <Link to="/catalogo">
                   Ver Mais Exemplos <ArrowRight className="ml-2" />
                 </Link>
@@ -160,21 +163,21 @@ const Index = () => {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-20 px-4">
+      <section className="py-12 sm:py-20 px-4">
         <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Por Que Foto de Prato?</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Por Que Foto de Prato?</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
               Tecnologia de ponta desenvolvida especificamente para fotografia gastronômica
             </p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {benefits.map((benefit, index) => (
               <Card key={index} className="border-none shadow-lg hover:shadow-xl transition-shadow">
                 <CardContent className="pt-6">
-                  <benefit.icon className="w-12 h-12 text-primary mb-4" />
-                  <h3 className="text-xl font-bold mb-2">{benefit.title}</h3>
-                  <p className="text-muted-foreground">{benefit.description}</p>
+                  <benefit.icon className="w-10 h-10 sm:w-12 sm:h-12 text-primary mb-3 sm:mb-4" />
+                  <h3 className="text-lg sm:text-xl font-bold mb-2">{benefit.title}</h3>
+                  <p className="text-sm sm:text-base text-muted-foreground">{benefit.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -183,31 +186,31 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 px-4 bg-muted/30">
+      <section className="py-12 sm:py-20 px-4 bg-muted/30">
         <div className="container mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-6">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">
                 Recursos Profissionais, Simplicidade Total
               </h2>
-              <p className="text-lg text-muted-foreground mb-8">
+              <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8">
                 Nossa IA aplica técnicas avançadas de fotografia profissional automaticamente,
                 garantindo que cada prato tenha o melhor visual possível.
               </p>
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {features.map((feature, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <CheckCircle className="w-6 h-6 text-secondary flex-shrink-0 mt-1" />
-                    <p className="text-lg">{feature}</p>
+                  <div key={index} className="flex items-start gap-2 sm:gap-3">
+                    <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-secondary flex-shrink-0 mt-1" />
+                    <p className="text-sm sm:text-base md:text-lg">{feature}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl p-8 h-full flex items-center justify-center">
+            <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl p-6 sm:p-8 h-full flex items-center justify-center">
               <div className="text-center">
-                <Camera className="w-24 h-24 mx-auto mb-6 text-primary" />
-                <h3 className="text-2xl font-bold mb-4">Tecnologia Gemini 3 Pro Image</h3>
-                <p className="text-muted-foreground">
+                <Camera className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto mb-4 sm:mb-6 text-primary" />
+                <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Tecnologia Gemini 3 Pro Image</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">
                   Powered by Google's latest AI for image optimization
                 </p>
               </div>
@@ -217,22 +220,22 @@ const Index = () => {
       </section>
 
       {/* How It Works Section */}
-      <section className="py-20 px-4">
+      <section className="py-12 sm:py-20 px-4">
         <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Como Funciona</h2>
-            <p className="text-xl text-muted-foreground">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Como Funciona</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
               4 passos simples para fotos profissionais
             </p>
           </div>
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
             {steps.map((step, index) => (
               <div key={index} className="text-center">
-                <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground text-3xl font-bold flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground text-2xl sm:text-3xl font-bold flex items-center justify-center mx-auto mb-3 sm:mb-4">
                   {step.number}
                 </div>
-                <h3 className="text-xl font-bold mb-2">{step.title}</h3>
-                <p className="text-muted-foreground">{step.description}</p>
+                <h3 className="text-lg sm:text-xl font-bold mb-2">{step.title}</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">{step.description}</p>
               </div>
             ))}
           </div>
@@ -240,15 +243,15 @@ const Index = () => {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 px-4 bg-muted/30">
+      <section className="py-12 sm:py-20 px-4 bg-muted/30">
         <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Planos Para Todos os Tamanhos</h2>
-            <p className="text-xl text-muted-foreground">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Planos Para Todos os Tamanhos</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
               Escolha o plano ideal para o seu restaurante
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8 sm:mb-12">
             <Card className="relative border-2 hover:shadow-xl transition-shadow">
               <CardContent className="pt-6">
                 <div className="text-center mb-6">
@@ -348,12 +351,12 @@ const Index = () => {
             </Card>
           </div>
           <div className="text-center">
-            <Button size="lg" asChild className="text-lg">
+            <Button size="lg" asChild className="text-base sm:text-lg w-full sm:w-auto h-12 sm:h-auto">
               <Link to="/planos">
                 Ver Todos os Planos <ArrowRight className="ml-2" />
               </Link>
             </Button>
-            <p className="text-sm text-muted-foreground mt-4">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-4">
               Comece com o plano Free - sem cartão de crédito
             </p>
           </div>
@@ -361,16 +364,16 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 bg-gradient-to-r from-primary to-secondary text-primary-foreground">
+      <section className="py-12 sm:py-20 px-4 bg-gradient-to-r from-primary to-secondary text-primary-foreground">
         <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">
             Pronto Para Aumentar Suas Vendas?
           </h2>
-          <p className="text-xl mb-8 opacity-90 max-w-2xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl mb-6 sm:mb-8 opacity-90 max-w-2xl mx-auto">
             Junte-se a centenas de restaurantes que já transformaram seus cardápios
             e aumentaram suas vendas com Foto de Prato.
           </p>
-          <Button size="lg" variant="secondary" asChild className="text-lg">
+          <Button size="lg" variant="secondary" asChild className="text-base sm:text-lg w-full sm:w-auto h-12 sm:h-auto">
             <Link to="/auth">
               Começar Gratuitamente <ArrowRight className="ml-2" />
             </Link>
