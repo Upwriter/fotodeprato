@@ -162,11 +162,16 @@ serve(async (req) => {
   }
 
   try {
-    const { photoId, imageUrl, templateData } = await req.json();
+    const { photoId, comboId, imageUrl, templateData } = await req.json();
 
-    if (!photoId || !imageUrl) {
+    // Determine if we're working with a photo or combo
+    const isCombo = !!comboId;
+    const itemId = isCombo ? comboId : photoId;
+    const tableName = isCombo ? "combo_photos" : "photos";
+
+    if (!itemId || !imageUrl) {
       return new Response(
-        JSON.stringify({ error: "photoId and imageUrl are required" }),
+        JSON.stringify({ error: `${isCombo ? 'comboId' : 'photoId'} and imageUrl are required` }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -176,19 +181,19 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    // Check user's plan
-    const { data: photo, error: photoError } = await supabaseClient
-      .from("photos")
+    // Check user's plan - fetch user_id from the appropriate table
+    const { data: item, error: itemError } = await supabaseClient
+      .from(tableName)
       .select("user_id")
-      .eq("id", photoId)
+      .eq("id", itemId)
       .single();
 
-    if (photoError) throw photoError;
+    if (itemError) throw itemError;
 
     const { data: profile, error: profileError } = await supabaseClient
       .from("profiles")
       .select("plan")
-      .eq("id", photo.user_id)
+      .eq("id", item.user_id)
       .single();
 
     if (profileError) throw profileError;
@@ -279,7 +284,7 @@ serve(async (req) => {
     const base64Data = optimizedImageUrl.split(',')[1];
     const imageBuffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
     
-    const fileName = `${photo.user_id}/instagram-${Date.now()}.jpg`;
+    const fileName = `${item.user_id}/instagram-${isCombo ? 'combo' : 'photo'}-${Date.now()}.jpg`;
     const { error: uploadError } = await supabaseClient.storage
       .from("photos")
       .upload(fileName, imageBuffer, {
@@ -293,11 +298,11 @@ serve(async (req) => {
       .from("photos")
       .getPublicUrl(fileName);
 
-    // Update photo with Instagram optimized URL
+    // Update the record with Instagram optimized URL
     const { error: updateError } = await supabaseClient
-      .from("photos")
+      .from(tableName)
       .update({ instagram_optimized_url: publicUrl })
-      .eq("id", photoId);
+      .eq("id", itemId);
 
     if (updateError) throw updateError;
 
