@@ -60,7 +60,7 @@ export const ReferralCard = ({ referralCode, referralsMade }: ReferralCardProps)
         <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-muted-foreground">Seu código:</span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-sm font-semibold text-primary">
               {referralsMade}/{maxReferrals} indicações
             </span>
           </div>
