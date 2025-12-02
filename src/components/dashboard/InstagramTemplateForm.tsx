@@ -26,6 +26,9 @@ export interface InstagramTemplateData {
   customText?: string;
   logoPosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
   logoSize: "small" | "medium" | "large";
+  logoRotation: "0" | "90" | "180" | "270";
+  logoOpacity: "25" | "50" | "75" | "100";
+  logoRounded: boolean;
   template: "minimalist" | "promotion" | "menu" | "premium";
 }
 
@@ -39,6 +42,9 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
     customText: "",
     logoPosition: "top-left",
     logoSize: "medium",
+    logoRotation: "0",
+    logoOpacity: "100",
+    logoRounded: false,
     template: "minimalist",
   });
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -110,6 +116,20 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
     { value: "large", label: "Grande", description: "18-22% da largura" },
   ];
 
+  const logoRotations = [
+    { value: "0", label: "0°" },
+    { value: "90", label: "90°" },
+    { value: "180", label: "180°" },
+    { value: "270", label: "270°" },
+  ];
+
+  const logoOpacities = [
+    { value: "25", label: "25%" },
+    { value: "50", label: "50%" },
+    { value: "75", label: "75%" },
+    { value: "100", label: "100%" },
+  ];
+
   const templateExamples = [
     { value: "minimalist", image: minimalistExample },
     { value: "promotion", image: promotionExample },
@@ -139,6 +159,19 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
     return sizeStyles[formData.logoSize];
   };
 
+  // Get logo transform styles
+  const getLogoTransformStyles = () => {
+    const rotation = `rotate(${formData.logoRotation}deg)`;
+    const opacity = parseInt(formData.logoOpacity) / 100;
+    const rounded = formData.logoRounded ? "rounded-full" : "rounded-md";
+    
+    return {
+      transform: rotation,
+      opacity: opacity,
+      className: rounded
+    };
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Preview Section */}
@@ -164,12 +197,16 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
           {logoPreview && (
             <div 
               className={`absolute ${getLogoPositionStyles()} ${getLogoSizeStyles()} animate-fade-in`}
+              style={{ 
+                transform: getLogoTransformStyles().transform,
+                opacity: getLogoTransformStyles().opacity 
+              }}
             >
-              <div className="w-full h-auto bg-white/90 backdrop-blur-sm rounded-md p-1 shadow-lg">
+              <div className={`w-full h-auto bg-white/90 backdrop-blur-sm ${getLogoTransformStyles().className} p-1 shadow-lg`}>
                 <img 
                   src={logoPreview} 
                   alt="Logo preview" 
-                  className="w-full h-auto object-contain"
+                  className={`w-full h-auto object-contain ${getLogoTransformStyles().className}`}
                 />
               </div>
             </div>
@@ -311,6 +348,78 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
               </div>
             ))}
           </RadioGroup>
+        </div>
+      )}
+
+      {/* Logo Rotation */}
+      {logoPreview && (
+        <div className="space-y-2">
+          <Label className="text-sm">Rotação do Logo</Label>
+          <RadioGroup
+            value={formData.logoRotation}
+            onValueChange={(value) => setFormData({ ...formData, logoRotation: value as any })}
+            className="grid grid-cols-4 gap-1.5"
+          >
+            {logoRotations.map((rotation) => (
+              <div key={rotation.value}>
+                <RadioGroupItem
+                  value={rotation.value}
+                  id={`rotation-${rotation.value}`}
+                  className="peer sr-only"
+                />
+                <Label
+                  htmlFor={`rotation-${rotation.value}`}
+                  className="flex items-center justify-center rounded-md border-2 border-muted bg-card px-2 py-1.5 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer text-xs transition-all"
+                >
+                  {rotation.label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </div>
+      )}
+
+      {/* Logo Opacity */}
+      {logoPreview && (
+        <div className="space-y-2">
+          <Label className="text-sm">Opacidade do Logo</Label>
+          <RadioGroup
+            value={formData.logoOpacity}
+            onValueChange={(value) => setFormData({ ...formData, logoOpacity: value as any })}
+            className="grid grid-cols-4 gap-1.5"
+          >
+            {logoOpacities.map((opacity) => (
+              <div key={opacity.value}>
+                <RadioGroupItem
+                  value={opacity.value}
+                  id={`opacity-${opacity.value}`}
+                  className="peer sr-only"
+                />
+                <Label
+                  htmlFor={`opacity-${opacity.value}`}
+                  className="flex items-center justify-center rounded-md border-2 border-muted bg-card px-2 py-1.5 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer text-xs transition-all"
+                >
+                  {opacity.label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </div>
+      )}
+
+      {/* Logo Rounded */}
+      {logoPreview && (
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="logoRounded"
+            checked={formData.logoRounded}
+            onChange={(e) => setFormData({ ...formData, logoRounded: e.target.checked })}
+            className="h-4 w-4 rounded border-muted"
+          />
+          <Label htmlFor="logoRounded" className="text-sm cursor-pointer">
+            Bordas Arredondadas
+          </Label>
         </div>
       )}
 
