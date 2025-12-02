@@ -12,6 +12,8 @@ interface Combo {
   status: string;
   created_at: string;
   processing_error: string | null;
+  instagram_captions?: string[] | null;
+  instagram_optimized_url?: string | null;
 }
 
 export const useCombos = () => {

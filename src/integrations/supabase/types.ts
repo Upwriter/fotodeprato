@@ -20,6 +20,8 @@ export type Database = {
           combo_url: string | null
           created_at: string
           id: string
+          instagram_captions: string[] | null
+          instagram_optimized_url: string | null
           processing_error: string | null
           source_photo_ids: string[]
           status: string
@@ -31,6 +33,8 @@ export type Database = {
           combo_url?: string | null
           created_at?: string
           id?: string
+          instagram_captions?: string[] | null
+          instagram_optimized_url?: string | null
           processing_error?: string | null
           source_photo_ids: string[]
           status?: string
@@ -42,6 +46,8 @@ export type Database = {
           combo_url?: string | null
           created_at?: string
           id?: string
+          instagram_captions?: string[] | null
+          instagram_optimized_url?: string | null
           processing_error?: string | null
           source_photo_ids?: string[]
           status?: string

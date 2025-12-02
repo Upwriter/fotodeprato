@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ComboModal } from "./ComboModal";
 
 interface Combo {
   id: string;
@@ -22,6 +23,8 @@ interface Combo {
   status: string;
   created_at: string;
   processing_error: string | null;
+  instagram_captions?: string[] | null;
+  instagram_optimized_url?: string | null;
 }
 
 interface ComboGalleryProps {
@@ -30,6 +33,7 @@ interface ComboGalleryProps {
   isDeleting: boolean;
   onRetry: (comboId: string) => void;
   isRetrying: boolean;
+  userPlan?: string;
 }
 
 const StatusBadge = ({ status, error }: { status: string; error: string | null }) => {
@@ -65,8 +69,9 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
   );
 };
 
-export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying }: ComboGalleryProps) => {
+export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying, userPlan }: ComboGalleryProps) => {
   const [comboToDelete, setComboToDelete] = useState<string | null>(null);
+  const [selectedCombo, setSelectedCombo] = useState<Combo | null>(null);
 
   const handleDownload = async (url: string, fileName: string) => {
     try {
@@ -111,7 +116,8 @@ export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying
           {combos.map((combo) => (
             <div
               key={combo.id}
-              className="group relative rounded-lg overflow-hidden border border-border bg-card"
+              className="group relative rounded-lg overflow-hidden border border-border bg-card cursor-pointer"
+              onClick={() => combo.status === "completed" && combo.combo_url && setSelectedCombo(combo)}
             >
               <div className="aspect-square relative">
                 {combo.combo_url ? (
@@ -142,12 +148,13 @@ export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying
                       variant="outline"
                       size="sm"
                       className="flex-1"
-                      onClick={() =>
+                      onClick={(e) => {
+                        e.stopPropagation();
                         handleDownload(
                           combo.combo_url!,
                           `${combo.combo_name || "combo"}.jpg`
-                        )
-                      }
+                        );
+                      }}
                     >
                       <Download className="h-3 w-3 mr-1" />
                       Baixar
@@ -158,7 +165,10 @@ export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying
                       variant="outline"
                       size="sm"
                       className="flex-1"
-                      onClick={() => onRetry(combo.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRetry(combo.id);
+                      }}
                       disabled={isRetrying}
                     >
                       <RotateCcw className="h-3 w-3 mr-1" />
@@ -168,7 +178,10 @@ export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying
                   <Button
                     variant="destructive"
                     size="sm"
-                    onClick={() => setComboToDelete(combo.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setComboToDelete(combo.id);
+                    }}
                     disabled={isDeleting}
                   >
                     <Trash2 className="h-3 w-3" />
@@ -207,6 +220,16 @@ export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {selectedCombo && (
+        <ComboModal
+          combo={selectedCombo}
+          isOpen={!!selectedCombo}
+          onClose={() => setSelectedCombo(null)}
+          onDownload={handleDownload}
+          userPlan={userPlan}
+        />
+      )}
     </Card>
   );
 };

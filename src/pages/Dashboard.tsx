@@ -150,6 +150,7 @@ const Dashboard = () => {
                 isDeleting={isDeletingCombo}
                 onRetry={retryCombo}
                 isRetrying={isRetryingCombo}
+                userPlan={profile.plan}
               />
             </div>
           )}
