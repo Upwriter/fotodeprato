@@ -88,6 +88,7 @@ const Dashboard = () => {
               restaurantName={profile.restaurant_name}
               cuisineType={profile.cuisine_type}
               avatarUrl={profile.avatar_url}
+              userId={profile.id}
             />
           </div>
 
