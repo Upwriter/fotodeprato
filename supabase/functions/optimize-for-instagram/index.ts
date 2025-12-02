@@ -26,7 +26,7 @@ function buildTemplatePrompt(templateData: any): string {
     return "Redimensione esta imagem para o formato quadrado 1080x1080px perfeito para o Instagram. Mantenha a comida centralizada e preserve toda a qualidade visual. Se necessário, adicione um fundo desfocado suave nas laterais para preencher o quadrado sem distorcer a imagem.";
   }
 
-  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition, logoSize } = templateData;
+  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition, logoSize, logoRotation, logoOpacity, logoRounded } = templateData;
 
   let basePrompt = `Crie uma imagem PROFISSIONAL para Instagram (1080x1080px) da comida mostrada na foto.
 
@@ -118,7 +118,26 @@ IMPORTANTE: Mantenha a comida EXATAMENTE como está na foto original. Não adici
 - Uma SEGUNDA IMAGEM foi fornecida contendo o logo do restaurante
 - COPIE E COLE esse logo EXATAMENTE como está na segunda imagem
 - Posicione o logo no ${positionMap[logoPosition] || "canto superior esquerdo"}
-- Tamanho do logo: ${sizeMap[logoSize] || sizeMap["medium"]}
+- Tamanho do logo: ${sizeMap[logoSize] || sizeMap["medium"]}`;
+
+    // Add rotation instruction
+    if (logoRotation && logoRotation !== "0") {
+      basePrompt += `\n- Rotacione o logo ${logoRotation}° (graus)`;
+    }
+
+    // Add opacity instruction
+    if (logoOpacity && logoOpacity !== "100") {
+      basePrompt += `\n- Aplique opacidade de ${logoOpacity}% ao logo`;
+    }
+
+    // Add rounded corners instruction
+    if (logoRounded) {
+      basePrompt += `\n- Aplique bordas completamente arredondadas (formato circular) ao logo`;
+    } else {
+      basePrompt += `\n- Mantenha bordas sutilmente arredondadas no logo`;
+    }
+
+    basePrompt += `
 - Mantenha o logo em ALTA QUALIDADE e proporções originais
 - O logo deve ser nítido e claramente visível
 `;
