@@ -109,10 +109,12 @@ IMPORTANTE: Mantenha a comida EXATAMENTE como está na foto original. Não adici
     };
     
     basePrompt += `\nLOGO:
-- O usuário fornecerá uma segunda imagem (logo do restaurante)
+- Uma SEGUNDA IMAGEM foi fornecida contendo o logo do restaurante
+- COPIE E COLE esse logo EXATAMENTE como está na segunda imagem
 - Posicione o logo no ${positionMap[logoPosition] || "canto superior esquerdo"}
-- Tamanho proporcional e discreto (cerca de 10-15% da largura)
-- Mantenha qualidade e nitidez do logo
+- Tamanho do logo: 10-15% da largura total da imagem
+- Mantenha o logo em ALTA QUALIDADE e proporções originais
+- O logo deve ser nítido e claramente visível
 `;
   }
 
@@ -192,6 +194,30 @@ serve(async (req) => {
     // Build template-specific prompt
     let templatePrompt = buildTemplatePrompt(templateData);
 
+    // Build content array dynamically to include logo when present
+    const messageContent: any[] = [
+      {
+        type: "text",
+        text: templatePrompt
+      },
+      {
+        type: "image_url",
+        image_url: {
+          url: `data:image/jpeg;base64,${base64Image}`
+        }
+      }
+    ];
+
+    // If user provided a logo, add it as a second image for the AI
+    if (templateData?.logo) {
+      messageContent.push({
+        type: "image_url",
+        image_url: {
+          url: templateData.logo // Already in data:image/...;base64,... format
+        }
+      });
+    }
+
     // Use Lovable AI to create Instagram photo with template
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -204,18 +230,7 @@ serve(async (req) => {
         messages: [
           {
             role: "user",
-            content: [
-              {
-                type: "text",
-                text: templatePrompt
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${base64Image}`
-                }
-              }
-            ]
+            content: messageContent
           }
         ],
         modalities: ["image", "text"]
