@@ -94,16 +94,18 @@ serve(async (req) => {
       }
     }
 
-    const { photoIds, comboName, retryComboId } = await req.json();
+    const { photoIds, comboName, retryComboId, newPhotoFiles } = await req.json();
 
-    if (!photoIds || !Array.isArray(photoIds) || photoIds.length < 2 || photoIds.length > 5) {
+    const totalPhotos = (photoIds?.length || 0) + (newPhotoFiles?.length || 0);
+    
+    if (totalPhotos < 2 || totalPhotos > 5) {
       return new Response(
-        JSON.stringify({ error: 'Selecione entre 2 e 5 fotos' }),
+        JSON.stringify({ error: 'Selecione entre 2 e 5 fotos no total' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('[CREATE-COMBO] Creating combo with', photoIds.length, 'photos', retryComboId ? '(retry)' : '(new)');
+    console.log('[CREATE-COMBO] Creating combo with', photoIds?.length || 0, 'existing photos and', newPhotoFiles?.length || 0, 'new photos', retryComboId ? '(retry)' : '(new)');
 
     let combo;
     
@@ -131,7 +133,7 @@ serve(async (req) => {
         .insert({
           user_id: user.id,
           combo_name: comboName,
-          source_photo_ids: photoIds,
+          source_photo_ids: photoIds || [],
           status: 'processing'
         })
         .select()
@@ -142,17 +144,53 @@ serve(async (req) => {
       console.log('[CREATE-COMBO] New combo record created:', combo.id);
     }
 
-    // Fetch photo URLs
-    const { data: photos, error: photosError } = await supabase
-      .from('photos')
-      .select('id, optimized_url, original_url')
-      .in('id', photoIds)
-      .eq('user_id', user.id);
+    // Collect all image URLs (from existing photos and new uploads)
+    const imageUrls: string[] = [];
 
-    if (photosError) throw photosError;
+    // 1. Fetch URLs from existing photos (if any)
+    if (photoIds && photoIds.length > 0) {
+      const { data: photos, error: photosError } = await supabase
+        .from('photos')
+        .select('id, optimized_url, original_url')
+        .in('id', photoIds)
+        .eq('user_id', user.id);
 
-    if (photos.length !== photoIds.length) {
-      throw new Error('Algumas fotos não foram encontradas');
+      if (photosError) throw photosError;
+
+      if (photos.length !== photoIds.length) {
+        throw new Error('Algumas fotos não foram encontradas');
+      }
+
+      photos.forEach(photo => {
+        imageUrls.push(photo.optimized_url || photo.original_url);
+      });
+    }
+
+    // 2. Upload new photos directly to storage (if any)
+    if (newPhotoFiles && newPhotoFiles.length > 0) {
+      console.log('[CREATE-COMBO] Uploading', newPhotoFiles.length, 'new photos directly');
+      
+      for (let i = 0; i < newPhotoFiles.length; i++) {
+        const base64Data = newPhotoFiles[i].split(',')[1];
+        const imageBuffer = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
+        
+        const fileName = `combo-raw-${combo.id}-${i}.jpg`;
+        const { error: uploadError } = await supabase.storage
+          .from('photos')
+          .upload(fileName, imageBuffer, {
+            contentType: 'image/jpeg',
+            upsert: true
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('photos')
+          .getPublicUrl(fileName);
+        
+        imageUrls.push(publicUrl);
+      }
+      console.log('[CREATE-COMBO] All new photos uploaded');
     }
 
     // Helper function to convert ArrayBuffer to base64 using chunks
@@ -170,10 +208,9 @@ serve(async (req) => {
     }
 
     // Convert images to base64
-    console.log('[CREATE-COMBO] Converting', photos.length, 'images to base64');
+    console.log('[CREATE-COMBO] Converting', imageUrls.length, 'images to base64');
     const imageContents = await Promise.all(
-      photos.map(async (photo, index) => {
-        const imageUrl = photo.optimized_url || photo.original_url;
+      imageUrls.map(async (imageUrl, index) => {
         console.log(`[CREATE-COMBO] Fetching image ${index + 1}:`, imageUrl);
         const response = await fetch(imageUrl);
         const arrayBuffer = await response.arrayBuffer();

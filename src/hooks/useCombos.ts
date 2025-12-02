@@ -73,11 +73,24 @@ export const useCombos = () => {
   }, [user, queryClient]);
 
   const createComboMutation = useMutation({
-    mutationFn: async ({ photoIds, comboName }: { photoIds: string[]; comboName: string }) => {
+    mutationFn: async ({ photoIds, comboName, newFiles }: { photoIds: string[]; comboName: string; newFiles?: File[] }) => {
       if (!user) throw new Error("User not authenticated");
 
+      // Convert new files to base64 if present
+      let newPhotoFiles: string[] | undefined;
+      if (newFiles && newFiles.length > 0) {
+        newPhotoFiles = await Promise.all(
+          newFiles.map(file => new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          }))
+        );
+      }
+
       const { data, error } = await supabase.functions.invoke("create-combo-photo", {
-        body: { photoIds, comboName },
+        body: { photoIds, comboName, newPhotoFiles },
       });
 
       if (error) throw error;

@@ -18,7 +18,7 @@ interface Photo {
 
 interface ComboCreatorProps {
   photos: Photo[];
-  onCreateCombo: (params: { photoIds: string[]; comboName: string }) => Promise<void>;
+  onCreateCombo: (params: { photoIds: string[]; comboName: string; newFiles?: File[] }) => Promise<void>;
   onUploadPhoto: (file: File, dishName: string) => Promise<Photo>;
   isCreating: boolean;
   userPlan: string;
@@ -57,34 +57,27 @@ export const ComboCreator = ({
     if (totalSelected < 2 || !comboName.trim()) return;
 
     try {
-      setIsOptimizingNew(true);
-      
-      // Optimize new photos first
-      const newPhotoIds: string[] = [];
-      for (const file of newFiles) {
-        const photo = await onUploadPhoto(file, comboName);
-        newPhotoIds.push(photo.id);
-      }
-
-      // Combine all photo IDs
-      const allPhotoIds = [...selectedPhotoIds, ...newPhotoIds];
-
-      // Create combo
-      await onCreateCombo({ photoIds: allPhotoIds, comboName: comboName.trim() });
+      // Send selected photos from gallery AND new files directly to combo creation
+      // No need to optimize new photos individually - the combo function will handle it
+      await onCreateCombo({ 
+        photoIds: selectedPhotoIds, 
+        comboName: comboName.trim(),
+        newFiles: newFiles.length > 0 ? newFiles : undefined
+      });
       
       // Reset state
       setSelectedPhotoIds([]);
       setNewFiles([]);
       setComboName("");
-    } finally {
-      setIsOptimizingNew(false);
+    } catch (error) {
+      console.error('Error creating combo:', error);
     }
   };
 
   const canCreate = totalSelected >= 2 && totalSelected <= 5 && comboName.trim();
   
-  // Calculate credit cost for Pro users
-  const creditCost = userPlan === 'pro' ? newFiles.length + 1 : 0;
+  // Calculate credit cost for Pro users - only 1 credit per combo
+  const creditCost = userPlan === 'pro' ? 1 : 0;
   const hasEnoughCredits = userPlan === 'unlimited' || (remainingCredits !== undefined && remainingCredits >= creditCost);
 
   return (
@@ -104,7 +97,7 @@ export const ComboCreator = ({
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>
               Você tem {remainingCredits} crédito(s) restante(s). 
-              {creditCost > 0 && ` Esta operação usará ${creditCost} crédito(s) (${newFiles.length} foto(s) nova(s) + 1 combo).`}
+              {creditCost > 0 && ` Esta operação usará ${creditCost} crédito (1 combo).`}
             </AlertDescription>
           </Alert>
         )}
@@ -199,16 +192,11 @@ export const ComboCreator = ({
 
         <Button
           onClick={handleCreateCombo}
-          disabled={!canCreate || isCreating || isOptimizingNew || !hasEnoughCredits}
+          disabled={!canCreate || isCreating || !hasEnoughCredits}
           className="w-full"
           size="lg"
         >
-          {isOptimizingNew ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Otimizando fotos novas...
-            </>
-          ) : isCreating ? (
+          {isCreating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Criando combo...
