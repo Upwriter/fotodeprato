@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { InstagramTemplateForm, InstagramTemplateData } from "./InstagramTemplateForm";
 
 interface Photo {
   id: string;
@@ -65,13 +66,14 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
     }
   };
 
-  const optimizeForInstagram = async () => {
+  const optimizeForInstagram = async (templateData: InstagramTemplateData) => {
     setIsOptimizingForInstagram(true);
     try {
       const { data, error } = await supabase.functions.invoke("optimize-for-instagram", {
         body: {
           photoId: photo.id,
           imageUrl: photo.optimized_url || photo.original_url,
+          templateData,
         },
       });
 
@@ -79,12 +81,12 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
 
       setInstagramUrl(data.instagram_optimized_url);
       toast({
-        title: "Foto otimizada para Instagram!",
-        description: "Sua foto 1080x1080px está pronta para download.",
+        title: "Foto Instagram criada!",
+        description: "Sua foto personalizada está pronta para download.",
       });
     } catch (error: any) {
       toast({
-        title: "Erro ao otimizar foto",
+        title: "Erro ao criar foto Instagram",
         description: error.message,
         variant: "destructive",
       });
@@ -204,95 +206,101 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
 
           {userPlan === "unlimited" && (
             <TabsContent value="instagram" className="mt-4">
-              <div className="space-y-6">
-                {/* Instagram Photo Section */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Template Form */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">Foto para Instagram (1080x1080px)</h3>
-                    {instagramUrl ? (
+                  <h3 className="text-lg font-semibold">Personalizar Foto Instagram</h3>
+                  <InstagramTemplateForm
+                    onGenerate={optimizeForInstagram}
+                    isGenerating={isOptimizingForInstagram}
+                    dishName={photo.dish_name}
+                  />
+                </div>
+
+                {/* Preview and Download */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Preview</h3>
+                  {instagramUrl ? (
+                    <div className="space-y-4">
+                      <div className="aspect-square rounded-lg overflow-hidden border">
+                        <img
+                          src={instagramUrl}
+                          alt="Instagram Preview"
+                          className="w-full h-full object-cover bg-muted"
+                        />
+                      </div>
                       <Button
-                        size="sm"
                         onClick={() =>
                           onDownload(
                             instagramUrl,
                             `${photo.dish_name || "foto"}-instagram.jpg`
                           )
                         }
+                        className="w-full"
                       >
                         <Download className="h-4 w-4 mr-2" />
-                        Baixar
+                        Baixar Foto Instagram
                       </Button>
-                    ) : (
-                      <Button
-                        size="sm"
-                        onClick={optimizeForInstagram}
-                        disabled={isOptimizingForInstagram}
-                      >
-                        <Sparkles className="h-4 w-4 mr-2" />
-                        {isOptimizingForInstagram ? "Gerando..." : "Gerar Versão Instagram"}
-                      </Button>
-                    )}
-                  </div>
-
-                  {instagramUrl && (
-                    <div className="aspect-square rounded-lg overflow-hidden max-w-md mx-auto">
-                      <img
-                        src={instagramUrl}
-                        alt="Instagram"
-                        className="w-full h-full object-cover bg-muted"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Captions Section */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold">Legendas para Instagram</h3>
-                    {!captions.length && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={generateCaptions}
-                        disabled={isGeneratingCaptions}
-                      >
-                        <Sparkles className="h-4 w-4 mr-2" />
-                        {isGeneratingCaptions ? "Gerando..." : "Gerar Legendas IA"}
-                      </Button>
-                    )}
-                  </div>
-
-                  {captions.length > 0 ? (
-                    <div className="space-y-3">
-                      {captions.map((caption, index) => (
-                        <div
-                          key={index}
-                          className="p-4 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <p className="text-sm flex-1 whitespace-pre-wrap">{caption}</p>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => copyCaption(caption, index)}
-                              className="flex-shrink-0"
-                            >
-                              {copiedIndex === index ? (
-                                <Check className="h-4 w-4" />
-                              ) : (
-                                <Copy className="h-4 w-4" />
-                              )}
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   ) : (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <Sparkles className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                      <p>Clique em "Gerar Legendas IA" para criar legendas criativas</p>
+                    <div className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center bg-muted/20">
+                      <div className="text-center space-y-2 px-4">
+                        <Sparkles className="h-12 w-12 mx-auto text-muted-foreground/50" />
+                        <p className="text-sm text-muted-foreground">
+                          Preencha o formulário e clique em "Gerar Foto Instagram"
+                        </p>
+                      </div>
                     </div>
                   )}
+
+                  {/* Captions Section */}
+                  <div className="space-y-3 pt-6 border-t">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold">Legendas IA</h4>
+                      {!captions.length && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={generateCaptions}
+                          disabled={isGeneratingCaptions}
+                        >
+                          <Sparkles className="h-4 w-4 mr-2" />
+                          {isGeneratingCaptions ? "Gerando..." : "Gerar"}
+                        </Button>
+                      )}
+                    </div>
+
+                    {captions.length > 0 ? (
+                      <div className="space-y-2 max-h-80 overflow-y-auto">
+                        {captions.map((caption, index) => (
+                          <div
+                            key={index}
+                            className="p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors text-sm"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="flex-1 whitespace-pre-wrap text-xs">{caption}</p>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => copyCaption(caption, index)}
+                                className="flex-shrink-0 h-7 w-7 p-0"
+                              >
+                                {copiedIndex === index ? (
+                                  <Check className="h-3 w-3" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground text-center py-4">
+                        Gere legendas criativas para o Instagram
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </TabsContent>

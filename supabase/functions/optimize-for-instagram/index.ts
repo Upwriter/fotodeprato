@@ -20,13 +20,122 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
+// Build template-specific prompt based on user customization
+function buildTemplatePrompt(templateData: any): string {
+  if (!templateData) {
+    return "Redimensione esta imagem para o formato quadrado 1080x1080px perfeito para o Instagram. Mantenha a comida centralizada e preserve toda a qualidade visual. Se necessário, adicione um fundo desfocado suave nas laterais para preencher o quadrado sem distorcer a imagem.";
+  }
+
+  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition } = templateData;
+
+  let basePrompt = `Crie uma imagem PROFISSIONAL para Instagram (1080x1080px) da comida mostrada na foto.
+
+IMPORTANTE: Mantenha a comida EXATAMENTE como está na foto original. Não adicione, remova ou modifique ingredientes.
+
+`;
+
+  // Template-specific styling
+  switch (template) {
+    case "minimalist":
+      basePrompt += `ESTILO MINIMALISTA:
+- Design clean e elegante com muito espaço em branco
+- Tipografia moderna e sóbria (sans-serif fina)
+- Cores neutras suaves (branco, cinza claro, bege)
+- Layout simétrico e equilibrado
+- Sombras sutis e discretas
+`;
+      break;
+
+    case "promotion":
+      basePrompt += `ESTILO PROMOÇÃO:
+- Design vibrante e chamativo para destacar ofertas
+- Tipografia bold e impactante
+- Cores quentes e energéticas (vermelho, laranja, amarelo)
+- Elementos visuais de destaque (badges, estrelas, setas)
+- Contraste alto para chamar atenção
+`;
+      break;
+
+    case "menu":
+      basePrompt += `ESTILO MENU/CARDÁPIO:
+- Design clássico e convidativo de restaurante
+- Tipografia elegante com serifa
+- Cores terrosas e acolhedoras (marrom, verde oliva, dourado)
+- Layout organizado como um item de cardápio
+- Elementos decorativos sutis (linhas, ornamentos)
+`;
+      break;
+
+    case "premium":
+      basePrompt += `ESTILO PREMIUM:
+- Design sofisticado e luxuoso
+- Tipografia refinada (serif elegante ou sans moderna)
+- Paleta de cores ricas (preto, dourado, vinho, verde escuro)
+- Acabamentos premium (gradientes sutis, texturas nobres)
+- Composição assimétrica e artística
+`;
+      break;
+  }
+
+  // Add text elements
+  basePrompt += `\nTEXTOS A INCLUIR NA IMAGEM:
+`;
+
+  if (dishName) {
+    basePrompt += `- Nome do prato: "${dishName}" (destaque principal, fonte grande)\n`;
+  }
+
+  if (normalPrice && promoPrice) {
+    basePrompt += `- Preço original: "${normalPrice}" (riscado ou menor)\n`;
+    basePrompt += `- Preço promocional: "${promoPrice}" (GRANDE DESTAQUE em vermelho/laranja)\n`;
+  } else if (normalPrice) {
+    basePrompt += `- Preço: "${normalPrice}" (fonte média, legível)\n`;
+  } else if (promoPrice) {
+    basePrompt += `- Preço especial: "${promoPrice}" (DESTAQUE)\n`;
+  }
+
+  if (customText) {
+    basePrompt += `- Texto adicional: "${customText}" (fonte secundária)\n`;
+  }
+
+  // Logo instructions
+  if (logo) {
+    const positionMap: Record<string, string> = {
+      "top-left": "canto superior esquerdo",
+      "top-right": "canto superior direito", 
+      "bottom-left": "canto inferior esquerdo",
+      "bottom-right": "canto inferior direito",
+      "center": "centralizado no topo"
+    };
+    
+    basePrompt += `\nLOGO:
+- O usuário fornecerá uma segunda imagem (logo do restaurante)
+- Posicione o logo no ${positionMap[logoPosition] || "canto superior esquerdo"}
+- Tamanho proporcional e discreto (cerca de 10-15% da largura)
+- Mantenha qualidade e nitidez do logo
+`;
+  }
+
+  basePrompt += `\nREQUISITOS TÉCNICOS:
+- Formato: 1080x1080px quadrado perfeito
+- Resolução alta para Instagram
+- Composição equilibrada com a comida como protagonista
+- Todos os textos legíveis em dispositivos móveis
+- Estilo visual consistente com o template escolhido
+- Foto da comida centralizada e em destaque
+
+CRÍTICO: NÃO ALTERE A COMIDA! Apenas adicione os elementos gráficos ao redor/sobre a foto.`;
+
+  return basePrompt;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const { photoId, imageUrl } = await req.json();
+    const { photoId, imageUrl, templateData } = await req.json();
 
     if (!photoId || !imageUrl) {
       return new Response(
@@ -80,7 +189,10 @@ serve(async (req) => {
     const arrayBuffer = await imageBlob.arrayBuffer();
     const base64Image = arrayBufferToBase64(arrayBuffer);
 
-    // Use Lovable AI to edit the image to 1080x1080px square format
+    // Build template-specific prompt
+    let templatePrompt = buildTemplatePrompt(templateData);
+
+    // Use Lovable AI to create Instagram photo with template
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -88,14 +200,14 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash-image-preview",
+        model: "google/gemini-3-pro-image-preview",
         messages: [
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: "Redimensione esta imagem para o formato quadrado 1080x1080px perfeito para o Instagram. Mantenha a comida centralizada e preserve toda a qualidade visual. Se necessário, adicione um fundo desfocado suave nas laterais para preencher o quadrado sem distorcer a imagem."
+                text: templatePrompt
               },
               {
                 type: "image_url",
