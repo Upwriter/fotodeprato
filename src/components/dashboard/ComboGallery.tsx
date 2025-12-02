@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Trash2, Layers, Loader2, CheckCircle, XCircle, Clock } from "lucide-react";
+import { Download, Trash2, Layers, Loader2, CheckCircle, XCircle, Clock, RotateCcw } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,6 +28,8 @@ interface ComboGalleryProps {
   combos: Combo[];
   onDelete: (comboId: string) => void;
   isDeleting: boolean;
+  onRetry: (comboId: string) => void;
+  isRetrying: boolean;
 }
 
 const StatusBadge = ({ status, error }: { status: string; error: string | null }) => {
@@ -63,7 +65,7 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
   );
 };
 
-export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps) => {
+export const ComboGallery = ({ combos, onDelete, isDeleting, onRetry, isRetrying }: ComboGalleryProps) => {
   const [comboToDelete, setComboToDelete] = useState<string | null>(null);
 
   const handleDownload = async (url: string, fileName: string) => {
@@ -149,6 +151,18 @@ export const ComboGallery = ({ combos, onDelete, isDeleting }: ComboGalleryProps
                     >
                       <Download className="h-3 w-3 mr-1" />
                       Baixar
+                    </Button>
+                  )}
+                  {combo.status === "failed" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => onRetry(combo.id)}
+                      disabled={isRetrying}
+                    >
+                      <RotateCcw className="h-3 w-3 mr-1" />
+                      Tentar Novamente
                     </Button>
                   )}
                   <Button

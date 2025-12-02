@@ -94,7 +94,7 @@ serve(async (req) => {
       }
     }
 
-    const { photoIds, comboName } = await req.json();
+    const { photoIds, comboName, retryComboId } = await req.json();
 
     if (!photoIds || !Array.isArray(photoIds) || photoIds.length < 2 || photoIds.length > 5) {
       return new Response(
@@ -103,23 +103,44 @@ serve(async (req) => {
       );
     }
 
-    console.log('[CREATE-COMBO] Creating combo with', photoIds.length, 'photos');
+    console.log('[CREATE-COMBO] Creating combo with', photoIds.length, 'photos', retryComboId ? '(retry)' : '(new)');
 
-    // Create combo record
-    const { data: combo, error: comboError } = await supabase
-      .from('combo_photos')
-      .insert({
-        user_id: user.id,
-        combo_name: comboName,
-        source_photo_ids: photoIds,
-        status: 'processing'
-      })
-      .select()
-      .single();
+    let combo;
+    
+    // If this is a retry, update the existing combo
+    if (retryComboId) {
+      const { data: existingCombo, error: updateError } = await supabase
+        .from('combo_photos')
+        .update({
+          status: 'processing',
+          processing_error: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', retryComboId)
+        .eq('user_id', user.id)
+        .select()
+        .single();
 
-    if (comboError) throw comboError;
+      if (updateError) throw updateError;
+      combo = existingCombo;
+      console.log('[CREATE-COMBO] Retrying combo:', combo.id);
+    } else {
+      // Create new combo record
+      const { data: newCombo, error: comboError } = await supabase
+        .from('combo_photos')
+        .insert({
+          user_id: user.id,
+          combo_name: comboName,
+          source_photo_ids: photoIds,
+          status: 'processing'
+        })
+        .select()
+        .single();
 
-    console.log('[CREATE-COMBO] Combo record created:', combo.id);
+      if (comboError) throw comboError;
+      combo = newCombo;
+      console.log('[CREATE-COMBO] New combo record created:', combo.id);
+    }
 
     // Fetch photo URLs
     const { data: photos, error: photosError } = await supabase

@@ -144,6 +144,60 @@ export const usePhotos = () => {
     },
   });
 
+  const retryMutation = useMutation({
+    mutationFn: async (photoId: string) => {
+      if (!user) throw new Error("Not authenticated");
+
+      // Get photo details
+      const { data: photo, error: fetchError } = await supabase
+        .from("photos")
+        .select("*")
+        .eq("id", photoId)
+        .single();
+
+      if (fetchError) throw fetchError;
+      if (!photo) throw new Error("Photo not found");
+
+      // Update status to processing
+      const { error: updateError } = await supabase
+        .from("photos")
+        .update({ 
+          status: "processing",
+          processing_error: null 
+        })
+        .eq("id", photoId);
+
+      if (updateError) throw updateError;
+
+      // Trigger optimization again
+      const { error: functionError } = await supabase.functions.invoke("optimize-photo", {
+        body: {
+          photoId: photo.id,
+          imageUrl: photo.original_url,
+          backgroundType: photo.background_type || "none",
+        },
+      });
+
+      if (functionError) throw functionError;
+
+      return photo;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["photos"] });
+      toast({
+        title: "Reprocessando foto",
+        description: "Sua foto está sendo otimizada novamente.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Erro ao reprocessar",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   return {
     photos: photosQuery.data ?? [],
     isLoading: photosQuery.isLoading,
@@ -152,5 +206,7 @@ export const usePhotos = () => {
     isUploading: uploadMutation.isPending,
     deletePhoto: deleteMutation.mutate,
     isDeleting: deleteMutation.isPending,
+    retryPhoto: retryMutation.mutate,
+    isRetrying: retryMutation.isPending,
   };
 };

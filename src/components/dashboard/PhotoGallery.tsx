@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Download, Trash2, Image as ImageIcon, Clock, CheckCircle, XCircle, Loader2, RotateCcw } from "lucide-react";
 import { PhotoModal } from "./PhotoModal";
 import { PhotoProcessingLoader } from "./PhotoProcessingLoader";
 import {
@@ -30,6 +30,8 @@ interface PhotoGalleryProps {
   photos: Photo[];
   onDelete: (photoId: string) => void;
   isDeleting: boolean;
+  onRetry: (photoId: string) => void;
+  isRetrying: boolean;
   userPlan?: string;
 }
 
@@ -66,7 +68,7 @@ const StatusBadge = ({ status, error }: { status: string; error: string | null }
   );
 };
 
-export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGalleryProps) => {
+export const PhotoGallery = ({ photos, onDelete, isDeleting, onRetry, isRetrying, userPlan }: PhotoGalleryProps) => {
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [photoToDelete, setPhotoToDelete] = useState<string | null>(null);
 
@@ -150,6 +152,21 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, userPlan }: PhotoGa
                       >
                         <Download className="h-3 w-3 mr-1" />
                         Baixar
+                      </Button>
+                    )}
+                    {photo.status === "failed" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRetry(photo.id);
+                        }}
+                        disabled={isRetrying}
+                      >
+                        <RotateCcw className="h-3 w-3 mr-1" />
+                        Tentar Novamente
                       </Button>
                     )}
                     <Button
