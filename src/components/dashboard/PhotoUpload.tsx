@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Upload, X, Crown, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { BackgroundSelector, BackgroundType } from "./BackgroundSelector";
+import { PhotoProcessingLoader } from "./PhotoProcessingLoader";
 import { Link } from "react-router-dom";
 
 interface PhotoUploadProps {
@@ -163,16 +164,20 @@ export const PhotoUpload = ({ onUpload, isUploading, remainingPhotos, userPlan }
               <img
                 src={preview}
                 alt="Preview"
-                className="w-full h-64 object-cover"
+                className={`w-full h-64 object-cover transition-all ${isUploading ? "blur-sm" : ""}`}
               />
-              <Button
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2"
-                onClick={handleClear}
-              >
-                <X className="h-4 w-4" />
-              </Button>
+              {isUploading ? (
+                <PhotoProcessingLoader dishName={dishName || undefined} />
+              ) : (
+                <Button
+                  variant="destructive"
+                  size="icon"
+                  className="absolute top-2 right-2"
+                  onClick={handleClear}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
             </div>
 
             <div className="space-y-2">
