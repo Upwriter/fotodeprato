@@ -20,21 +20,80 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-// Build template-specific prompt - NOW WITHOUT TEXT (text added via Canvas on frontend)
+// Build template-specific prompt - Apply visual style but NO TEXT
 function buildTemplatePrompt(templateData: any): string {
-  // Simple resize without any text - text will be added programmatically via Canvas
-  return `Redimensione e otimize esta imagem de comida para o formato quadrado perfeito do Instagram (1080x1080px).
+  const template = templateData?.template || "minimalist";
+  
+  // Base instruction - NO TEXT, only visual styling
+  let prompt = `Transforme esta foto de comida em uma imagem estilizada para Instagram (1080x1080px).
 
-INSTRUÇÕES CRÍTICAS:
-1. Mantenha a comida EXATAMENTE como está na foto original - NÃO adicione, remova ou modifique ingredientes
-2. Centralize a comida na composição
-3. Se necessário, adicione um fundo desfocado suave ou estenda o fundo existente nas laterais para preencher o formato quadrado
-4. Preserve toda a qualidade visual e cores vibrantes
-5. Melhore sutilmente a iluminação e saturação se necessário
-6. NÃO ADICIONE NENHUM TEXTO, LOGO, PREÇO OU ELEMENTO GRÁFICO - a imagem deve conter APENAS a comida
-7. Resolução de saída: 1080x1080px
+REGRAS CRÍTICAS ABSOLUTAS:
+- NÃO ADICIONE NENHUM TEXTO, NÚMERO, PREÇO, LETRA OU PALAVRA
+- NÃO ADICIONE LOGO OU MARCA D'ÁGUA
+- NÃO ESCREVA NADA NA IMAGEM - ZERO TEXTO
+- Mantenha a comida EXATAMENTE como está (não modifique ingredientes)
+- A imagem deve ter APENAS elementos visuais decorativos, NUNCA texto
 
-A imagem final deve ser uma foto limpa e profissional da comida, pronta para receber overlays de texto posteriormente.`;
+`;
+
+  // Template-specific visual styling
+  switch (template) {
+    case "promotion":
+      prompt += `
+ESTILO PROMOÇÃO - Visual impactante para ofertas:
+- Adicione elementos visuais de PROMOÇÃO: chamas sutis, explosões de cor nas bordas, estrelas, raios de luz
+- Use cores vibrantes: vermelho, amarelo, laranja como acentos e bordas
+- Crie sensação de urgência e energia com elementos gráficos decorativos
+- Adicione badges visuais decorativos (SEM TEXTO): selos coloridos, estrelas, fitas
+- Background com gradientes quentes e dinâmicos (vermelho/laranja)
+- Estilo "fast food promocional" com energia e vibração
+- Bordas podem ter efeitos de fogo ou brilho`;
+      break;
+      
+    case "premium":
+      prompt += `
+ESTILO PREMIUM - Visual sofisticado e luxuoso:
+- Elementos decorativos elegantes: bordas douradas, molduras refinadas ornamentais
+- Paleta de cores: preto, dourado, bordô, tons escuros sofisticados
+- Iluminação dramática e atmosférica com brilhos dourados
+- Texturas refinadas de fundo: mármore escuro, madeira nobre, veludo
+- Detalhes sutis de luxo: reflexos dourados, partículas brilhantes
+- Estilo "restaurante fine dining" com elegância máxima
+- Moldura ou borda decorativa em estilo art déco ou clássico`;
+      break;
+      
+    case "menu":
+      prompt += `
+ESTILO MENU - Visual de cardápio profissional:
+- Layout com moldura ou borda decorativa estilo cardápio
+- Cores terrosas e naturais: marrom, bege, verde oliva, creme
+- Elementos rústicos: textura de papel craft, madeira natural, elementos vintage
+- Fundo com overlay suave na parte inferior (área escurecida para futuros textos)
+- Estilo "cardápio de restaurante italiano/bistrô" com charme rústico
+- Decorações como folhas, especiarias, ou utensílios ilustrados nas bordas`;
+      break;
+      
+    case "minimalist":
+    default:
+      prompt += `
+ESTILO MINIMALISTA - Visual clean e moderno:
+- Composição limpa e moderna sem elementos decorativos extras
+- Fundo neutro, levemente desfocado ou em tons neutros
+- Iluminação suave, natural e uniforme
+- Cores neutras com a comida como protagonista absoluta
+- Sem bordas ou com borda muito sutil e clean
+- Estilo "food photography moderna" de revista
+- Apenas ajustes de cor, luz e enquadramento`;
+      break;
+  }
+
+  prompt += `
+
+IMPORTANTE: O resultado deve ser uma imagem 1080x1080px com o estilo visual do template "${template}" aplicado.
+A imagem deve estar PRONTA para receber textos sobrepostos posteriormente (via código, não IA).
+LEMBRE-SE: ABSOLUTAMENTE NENHUM TEXTO, NÚMERO OU LETRA NA IMAGEM.`;
+
+  return prompt;
 }
 
 serve(async (req) => {
@@ -102,10 +161,13 @@ serve(async (req) => {
     const arrayBuffer = await imageBlob.arrayBuffer();
     const base64Image = arrayBufferToBase64(arrayBuffer);
 
-    // Build template-specific prompt
+    // Build template-specific prompt (visual style only, no text)
     let templatePrompt = buildTemplatePrompt(templateData);
 
-    // Build content array dynamically to include logo when present
+    console.log("Template selected:", templateData?.template);
+    console.log("Prompt being used:", templatePrompt.substring(0, 200) + "...");
+
+    // Build content array
     const messageContent: any[] = [
       {
         type: "text",
@@ -119,17 +181,7 @@ serve(async (req) => {
       }
     ];
 
-    // If user provided a logo, add it as a second image for the AI
-    if (templateData?.logo) {
-      messageContent.push({
-        type: "image_url",
-        image_url: {
-          url: templateData.logo // Already in data:image/...;base64,... format
-        }
-      });
-    }
-
-    // Use Lovable AI to create Instagram photo with template
+    // Use Lovable AI to create styled Instagram photo (no text)
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -195,8 +247,8 @@ serve(async (req) => {
       estimated_cost_brl: 0.11,
       status: "success",
       metadata: {
-        template_style: templateData?.template,
-        has_logo: !!templateData?.logo,
+        template_style: templateData?.template || "minimalist",
+        has_logo: false, // Logo will be added via Canvas, not AI
       },
     };
 
@@ -204,6 +256,8 @@ serve(async (req) => {
     if (comboId) logData.combo_id = comboId;
 
     await supabaseClient.from("ai_usage_logs").insert(logData);
+
+    console.log("Successfully generated styled image for template:", templateData?.template);
 
     return new Response(
       JSON.stringify({ instagram_optimized_url: publicUrl }),
