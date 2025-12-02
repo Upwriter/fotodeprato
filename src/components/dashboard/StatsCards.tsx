@@ -125,7 +125,7 @@ export const StatsCards = ({ plan, photosUsed, planRenewDate, referralsMade }: S
         </CardContent>
       </Card>
 
-      <Card className="shadow-card">
+      <Card className={`shadow-card ${plan === "free" ? "hidden lg:block" : ""}`}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">
             {plan === "free" ? "Referrals" : "Renovação"}
