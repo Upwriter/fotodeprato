@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/SEOHead";
 
 const SEORestaurantes = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="SEO Local para Restaurantes: Guia Completo 2024"
+        description="Aprenda SEO local para restaurantes: Google Meu Negócio, avaliações, palavras-chave e estratégias para aparecer nas primeiras posições."
+        url="https://www.fotodeprato.com.br/blog/seo-restaurantes"
+        type="article"
+        publishedTime="2024-11-22"
+        author="Carlos Mendes"
+      />
       <Header />
       
       <article className="container mx-auto px-4 pt-32 pb-20 max-w-4xl">

@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/SEOHead";
 
 const PropsAcessoriosFotografia = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Props e Acessórios: Como Criar Contexto sem Roubar a Cena"
+        description="Aprenda a usar props e acessórios na fotografia gastronômica para criar contexto e contar histórias sem tirar o foco do prato."
+        url="https://www.fotodeprato.com.br/blog/props-acessorios-fotografia"
+        type="article"
+        publishedTime="2024-11-24"
+        author="Ana Silva"
+      />
       <Header />
       
       <article className="container mx-auto px-4 pt-32 pb-20 max-w-4xl">
