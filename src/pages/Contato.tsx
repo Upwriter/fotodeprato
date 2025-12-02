@@ -7,6 +7,7 @@ import { Mail, MessageCircle, MapPin, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const Contato = () => {
   const { toast } = useToast();
@@ -57,6 +58,11 @@ const Contato = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Contato - Foto de Prato"
+        description="Entre em contato com a equipe Foto de Prato. Estamos prontos para ajudar com dúvidas sobre otimização de fotos de cardápio e planos."
+        url="https://www.fotodeprato.com.br/contato"
+      />
       <Header />
       
       {/* Hero Section */}

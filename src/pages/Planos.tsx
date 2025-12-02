@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -153,6 +154,11 @@ const Planos = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Planos e Preços - Foto de Prato"
+        description="Escolha o plano ideal para seu restaurante. De grátis a ilimitado, temos opções para todos os tamanhos de negócio. Comece a otimizar suas fotos hoje."
+        url="https://www.fotodeprato.com.br/planos"
+      />
       <Header />
       
       <main className="flex-grow">

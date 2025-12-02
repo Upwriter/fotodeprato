@@ -6,6 +6,7 @@ import { Calendar, Clock, User, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import { useState, useMemo } from "react";
 
 const Blog = () => {
@@ -44,29 +45,49 @@ const Blog = () => {
       slug: "iluminacao-perfeita"
     },
     {
-      title: "IA na Fotografia: Como Funciona Nossa Tecnologia",
-      excerpt: "Um mergulho profundo em como a inteligência artificial aprende a otimizar fotos de alimentos mantendo a autenticidade.",
-      image: "https://images.unsplash.com/photo-1551978421-e7aa03b25a84?w=800&h=500&fit=crop",
-      category: "Tecnologia",
-      date: "1 de Dezembro, 2024",
-      readTime: "8 min",
-      author: "Carlos Mendes",
-      slug: "#"
+      title: "Ângulos na Fotografia de Alimentos: Guia Completo",
+      excerpt: "Descubra qual ângulo usar para cada tipo de prato e como isso impacta a percepção do cliente.",
+      image: "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&h=500&fit=crop",
+      category: "Técnicas",
+      date: "28 de Novembro, 2024",
+      readTime: "7 min",
+      author: "Ana Silva",
+      slug: "angulos-fotografia-alimentos"
     },
     {
-      title: "Tendências de Food Styling para 2025",
-      excerpt: "As principais tendências que vão dominar a fotografia gastronômica no próximo ano.",
+      title: "Composição na Fotografia Gastronômica: Regras e Como Quebrá-las",
+      excerpt: "Aprenda as regras clássicas de composição e quando quebrá-las para criar fotos memoráveis.",
       image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&h=500&fit=crop",
-      category: "Tendências",
-      date: "25 de Novembro, 2024",
-      readTime: "5 min",
+      category: "Fotografia",
+      date: "26 de Novembro, 2024",
+      readTime: "8 min",
       author: "Marina Costa",
-      slug: "#"
+      slug: "composicao-fotografia-gastronomica"
+    },
+    {
+      title: "Props e Acessórios: Como Criar Contexto sem Roubar a Cena",
+      excerpt: "Guia completo sobre como escolher e usar props para valorizar suas fotos de alimentos.",
+      image: "https://images.unsplash.com/photo-1551782450-17144efb9c50?w=800&h=500&fit=crop",
+      category: "Estilização",
+      date: "24 de Novembro, 2024",
+      readTime: "9 min",
+      author: "Ana Silva",
+      slug: "props-acessorios-fotografia"
+    },
+    {
+      title: "Google Meu Negócio: Transformando Buscas em Mesas Lotadas",
+      excerpt: "Como otimizar seu perfil do Google para atrair mais clientes locais para seu restaurante.",
+      image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=500&fit=crop",
+      category: "Marketing Digital",
+      date: "22 de Novembro, 2024",
+      readTime: "10 min",
+      author: "Pedro Santos",
+      slug: "google-meu-negocio-restaurantes"
     },
     {
       title: "Otimizando Seu Cardápio Digital para Delivery",
       excerpt: "Dicas específicas para fotos que convertem em plataformas de entrega como iFood e Rappi.",
-      image: "https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=800&h=500&fit=crop",
+      image: "https://images.unsplash.com/photo-1526367790999-0150786686a2?w=800&h=500&fit=crop",
       category: "Delivery",
       date: "20 de Novembro, 2024",
       readTime: "6 min",
@@ -74,7 +95,7 @@ const Blog = () => {
       slug: "menu-digital-delivery"
     },
     {
-      title: "Instagram para Restaurantes: Guia Completo 2024",
+      title: "Instagram para Restaurantes: O Guia Definitivo 2025",
       excerpt: "Estratégias práticas para transformar seu Instagram em uma máquina de vendas para seu restaurante.",
       image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=500&fit=crop",
       category: "Redes Sociais",
@@ -82,6 +103,16 @@ const Blog = () => {
       readTime: "8 min",
       author: "Marina Costa",
       slug: "instagram-para-restaurantes"
+    },
+    {
+      title: "SEO Local para Restaurantes: Guia Completo 2024",
+      excerpt: "Tudo que você precisa saber sobre SEO local para fazer seu restaurante aparecer nas buscas.",
+      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop",
+      category: "Marketing Digital",
+      date: "16 de Novembro, 2024",
+      readTime: "12 min",
+      author: "Pedro Santos",
+      slug: "seo-restaurantes"
     }
   ];
 
@@ -101,6 +132,11 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Blog - Dicas de Fotografia Gastronômica e Marketing para Restaurantes"
+        description="Artigos, dicas e tendências sobre fotografia gastronômica, marketing digital e estratégias para aumentar vendas em restaurantes e delivery."
+        url="https://www.fotodeprato.com.br/blog"
+      />
       <Header />
       
       {/* Hero Section */}
@@ -205,7 +241,7 @@ const Blog = () => {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredPosts.slice(1).map((post, index) => (
               <Card key={index} className="overflow-hidden border-none shadow-lg hover:shadow-xl transition-shadow">
-                <Link to={post.slug !== "#" ? `/blog/${post.slug}` : "#"} className="block">
+                <Link to={`/blog/${post.slug}`} className="block">
                   <div className="aspect-video overflow-hidden">
                     <img 
                       src={post.image} 

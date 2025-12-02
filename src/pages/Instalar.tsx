@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -53,6 +54,11 @@ const Instalar = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <SEOHead
+        title="Instalar App - Foto de Prato"
+        description="Instale o app Foto de Prato no seu dispositivo para acesso rápido e recursos offline. Disponível para iOS, Android e desktop."
+        url="https://www.fotodeprato.com.br/instalar"
+      />
       <Header />
       
       <main className="flex-1 container mx-auto px-4 py-8 sm:py-16 max-w-4xl">

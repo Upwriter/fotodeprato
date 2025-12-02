@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const FotografiaProfissionalVendas = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Como a Fotografia Profissional Aumenta Vendas em Restaurantes"
+        description="Descubra como imagens de alta qualidade podem transformar o desempenho do seu cardápio e impulsionar suas vendas em até 50%."
+        url="https://www.fotodeprato.com.br/blog/fotografia-profissional-vendas"
+        type="article"
+        publishedTime="2024-12-15"
+        author="Ana Silva"
+      />
       <Header />
       
       <article className="pt-32 pb-20 px-4">

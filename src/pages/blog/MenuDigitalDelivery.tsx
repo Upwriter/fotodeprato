@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const MenuDigitalDelivery = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Otimizando Seu Cardápio Digital para Delivery"
+        description="Dicas específicas para fotos que convertem em plataformas de entrega como iFood e Rappi."
+        url="https://www.fotodeprato.com.br/blog/menu-digital-delivery"
+        type="article"
+        publishedTime="2024-11-20"
+        author="Pedro Santos"
+      />
       <Header />
       
       <article className="pt-32 pb-20 px-4">

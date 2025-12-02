@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 import burger1Before from "@/assets/catalogo/burger1-before.png";
 import burger1After from "@/assets/catalogo/burger1-after.png";
 import comboBefore from "@/assets/catalogo/combo-before.png";
@@ -36,6 +37,11 @@ const Catalogo = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Catálogo de Resultados - Antes e Depois - Foto de Prato"
+        description="Veja exemplos reais de fotos de cardápio antes e depois da otimização com nossa IA. Resultados impressionantes que aumentam vendas."
+        url="https://www.fotodeprato.com.br/catalogo"
+      />
       <Header />
       
       {/* Hero Section */}

@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/SEOHead";
 
 const AngulosFotografiaAlimentos = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Guia Definitivo de Ângulos para Fotografia de Alimentos"
+        description="Descubra qual ângulo usar para cada tipo de prato e como isso impacta a percepção do cliente nas fotos de cardápio."
+        url="https://www.fotodeprato.com.br/blog/angulos-fotografia-alimentos"
+        type="article"
+        publishedTime="2024-11-28"
+        author="Ana Silva"
+      />
       <Header />
       
       <article className="container mx-auto px-4 pt-32 pb-20 max-w-4xl">

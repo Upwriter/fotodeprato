@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const PoderCoresFotografia = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="O Poder das Cores na Fotografia Gastronômica"
+        description="Entenda como a psicologia das cores influencia a percepção de sabor e como usar isso a seu favor na fotografia de alimentos."
+        url="https://www.fotodeprato.com.br/blog/poder-cores-fotografia"
+        type="article"
+        publishedTime="2024-12-10"
+        author="Marina Costa"
+      />
       <Header />
       
       <article className="pt-32 pb-20 px-4">

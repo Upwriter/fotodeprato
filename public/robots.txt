@@ -1,8 +1,23 @@
+# Foto de Prato - robots.txt
+# https://www.fotodeprato.com.br
+
 User-agent: Googlebot
 Allow: /
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /faturas
+Disallow: /admin
+Disallow: /auth
+Disallow: /referral/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /faturas
+Disallow: /admin
+Disallow: /auth
+Disallow: /referral/
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +27,12 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dashboard
+Disallow: /perfil
+Disallow: /faturas
+Disallow: /admin
+Disallow: /auth
+Disallow: /referral/
+
+# Sitemap
+Sitemap: https://www.fotodeprato.com.br/sitemap.xml

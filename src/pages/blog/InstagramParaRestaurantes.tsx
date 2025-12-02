@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import SEOHead from "@/components/SEOHead";
 
 const InstagramParaRestaurantes = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Instagram para Restaurantes: O Guia Definitivo 2025"
+        description="Estratégias práticas para transformar seu Instagram em uma máquina de vendas para seu restaurante."
+        url="https://www.fotodeprato.com.br/blog/instagram-para-restaurantes"
+        type="article"
+        publishedTime="2024-11-18"
+        author="Marina Costa"
+      />
       <Header />
       
       <article className="pt-32 pb-20 px-4">
