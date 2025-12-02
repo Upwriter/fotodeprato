@@ -6,6 +6,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Upload, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import minimalistExample from "@/assets/templates/minimalist-example.jpg";
+import promotionExample from "@/assets/templates/promotion-example.jpg";
+import menuExample from "@/assets/templates/menu-example.jpg";
+import premiumExample from "@/assets/templates/premium-example.jpg";
 
 interface InstagramTemplateFormProps {
   onGenerate: (formData: InstagramTemplateData) => void;
@@ -97,8 +101,48 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
     { value: "center", label: "Centro" },
   ];
 
+  const templateExamples = [
+    { value: "minimalist", image: minimalistExample },
+    { value: "promotion", image: promotionExample },
+    { value: "menu", image: menuExample },
+    { value: "premium", image: premiumExample },
+  ];
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {/* Examples Gallery */}
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Exemplos de Estilos</Label>
+        <p className="text-sm text-muted-foreground">Clique em um exemplo para selecionar o estilo</p>
+        <div className="grid grid-cols-2 gap-3">
+          {templateExamples.map((example) => {
+            const template = templates.find(t => t.value === example.value);
+            return (
+              <button
+                key={example.value}
+                type="button"
+                onClick={() => setFormData({ ...formData, template: example.value as any })}
+                className={`relative rounded-lg overflow-hidden border-2 transition-all hover:scale-105 ${
+                  formData.template === example.value
+                    ? "border-primary ring-2 ring-primary ring-offset-2"
+                    : "border-muted"
+                }`}
+              >
+                <img
+                  src={example.image}
+                  alt={template?.label}
+                  className="w-full h-32 object-cover"
+                />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+                  <p className="text-white font-semibold text-sm">{template?.label}</p>
+                  <p className="text-white/80 text-xs">{template?.description}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Template Selection */}
       <div className="space-y-3">
         <Label className="text-base font-semibold">Estilo Visual</Label>
