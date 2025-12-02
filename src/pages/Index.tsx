@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import heroFood from "@/assets/hero-food.jpg";
 import beforeImage from "@/assets/before.jpg";
 import afterImage from "@/assets/after.jpg";
+import photographerFood from "@/assets/photographer-food.jpg";
 
 const Index = () => {
   const benefits = [
@@ -206,14 +207,13 @@ const Index = () => {
                 ))}
               </div>
             </div>
-            <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-2xl p-6 sm:p-8 h-full flex items-center justify-center">
-              <div className="text-center">
-                <Camera className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 mx-auto mb-4 sm:mb-6 text-primary" />
-                <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Tecnologia Gemini 3 Pro Image</h3>
-                <p className="text-sm sm:text-base text-muted-foreground">
-                  Powered by Google's latest AI for image optimization
-                </p>
-              </div>
+            <div className="rounded-2xl overflow-hidden shadow-2xl h-full">
+              <img 
+                src={photographerFood} 
+                alt="Fotógrafo profissional tirando foto de prato gourmet" 
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
             </div>
           </div>
         </div>
