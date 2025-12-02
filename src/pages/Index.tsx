@@ -125,7 +125,7 @@ const Index = () => {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild className="text-base sm:text-lg h-12 sm:h-auto w-full sm:w-auto">
-                  <Link to="/sobre">Saiba Mais</Link>
+                  <a href="#como-funciona">Veja Como Funciona</a>
                 </Button>
               </div>
             </div>
@@ -196,8 +196,47 @@ const Index = () => {
         </div>
       </section>
 
+      {/* How It Works Section */}
+      <section id="como-funciona" className="py-12 sm:py-20 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Como Funciona</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
+              4 passos simples para fotos profissionais
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+            {steps.map((step, index) => (
+              <div key={index} className="text-center">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground text-2xl sm:text-3xl font-bold flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                  {step.number}
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold mb-2">{step.title}</h3>
+                <p className="text-sm sm:text-base text-muted-foreground">{step.description}</p>
+              </div>
+            ))}
+          </div>
+          
+          {/* Video demonstrativo */}
+          <div className="mt-12 max-w-4xl mx-auto">
+            <div className="aspect-video rounded-2xl overflow-hidden shadow-2xl bg-muted">
+              <iframe
+                src="https://www.youtube.com/embed/OCJTBTfjuhM"
+                className="w-full h-full"
+                title="Como usar o Foto de Prato"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <p className="text-center text-muted-foreground mt-4">
+              Veja na prática como transformar suas fotos em menos de 1 minuto
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Benefits Section */}
-      <section className="py-12 sm:py-20 px-4">
+      <section className="py-12 sm:py-20 px-4 bg-muted/30">
         <div className="container mx-auto">
           <div className="text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Por Que Foto de Prato?</h2>
@@ -248,29 +287,6 @@ const Index = () => {
                 loading="lazy"
               />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section className="py-12 sm:py-20 px-4">
-        <div className="container mx-auto">
-          <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Como Funciona</h2>
-            <p className="text-base sm:text-lg md:text-xl text-muted-foreground">
-              4 passos simples para fotos profissionais
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-            {steps.map((step, index) => (
-              <div key={index} className="text-center">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-primary-foreground text-2xl sm:text-3xl font-bold flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                  {step.number}
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold mb-2">{step.title}</h3>
-                <p className="text-sm sm:text-base text-muted-foreground">{step.description}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>
