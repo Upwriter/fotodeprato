@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Upload, Sparkles } from "lucide-react";
+import { Upload, Sparkles, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import minimalistExample from "@/assets/templates/minimalist-example.jpg";
 import promotionExample from "@/assets/templates/promotion-example.jpg";
@@ -15,6 +15,7 @@ interface InstagramTemplateFormProps {
   onGenerate: (formData: InstagramTemplateData) => void;
   isGenerating: boolean;
   dishName?: string | null;
+  photoUrl?: string;
 }
 
 export interface InstagramTemplateData {
@@ -28,7 +29,7 @@ export interface InstagramTemplateData {
   template: "minimalist" | "promotion" | "menu" | "premium";
 }
 
-export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: InstagramTemplateFormProps) => {
+export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, photoUrl }: InstagramTemplateFormProps) => {
   const { toast } = useToast();
   const [formData, setFormData] = useState<InstagramTemplateData>({
     logo: null,
@@ -116,8 +117,88 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
     { value: "premium", image: premiumExample },
   ];
 
+  // Get logo position styles
+  const getLogoPositionStyles = () => {
+    const positionStyles = {
+      "top-left": "top-2 left-2",
+      "top-right": "top-2 right-2",
+      "bottom-left": "bottom-2 left-2",
+      "bottom-right": "bottom-2 right-2",
+      "center": "top-2 left-1/2 -translate-x-1/2"
+    };
+    return positionStyles[formData.logoPosition];
+  };
+
+  // Get logo size styles
+  const getLogoSizeStyles = () => {
+    const sizeStyles = {
+      "small": "w-[8%]",
+      "medium": "w-[12%]",
+      "large": "w-[18%]"
+    };
+    return sizeStyles[formData.logoSize];
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Preview Section */}
+      <div className="space-y-2 order-2 lg:order-1">
+        <Label className="text-sm font-semibold">Preview</Label>
+        <div className="relative aspect-square w-full max-w-[400px] mx-auto bg-muted rounded-lg overflow-hidden border-2 border-border">
+          {photoUrl ? (
+            <img 
+              src={photoUrl} 
+              alt="Preview" 
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="text-center space-y-2">
+                <ImageIcon className="h-16 w-16 mx-auto text-muted-foreground/50" />
+                <p className="text-sm text-muted-foreground">Foto do prato</p>
+              </div>
+            </div>
+          )}
+          
+          {/* Logo Preview Overlay */}
+          {logoPreview && (
+            <div 
+              className={`absolute ${getLogoPositionStyles()} ${getLogoSizeStyles()} animate-fade-in`}
+            >
+              <div className="w-full h-auto bg-white/90 backdrop-blur-sm rounded-md p-1 shadow-lg">
+                <img 
+                  src={logoPreview} 
+                  alt="Logo preview" 
+                  className="w-full h-auto object-contain"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Text Overlays Preview */}
+          {formData.dishName && (
+            <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm text-white p-3 rounded-md animate-fade-in">
+              <p className="font-bold text-sm">{formData.dishName}</p>
+              {(formData.normalPrice || formData.promoPrice) && (
+                <div className="flex gap-2 items-center mt-1">
+                  {formData.normalPrice && (
+                    <span className="text-xs line-through opacity-70">{formData.normalPrice}</span>
+                  )}
+                  {formData.promoPrice && (
+                    <span className="text-xs font-bold text-green-400">{formData.promoPrice}</span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground text-center">
+          Preview aproximado • Resultado final pode variar
+        </p>
+      </div>
+
+      {/* Form Section */}
+      <form onSubmit={handleSubmit} className="space-y-4 order-1 lg:order-2">
       {/* Examples Gallery */}
       <div className="space-y-2">
         <Label className="text-sm font-semibold">Exemplos de Estilos</Label>
@@ -295,5 +376,6 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
         {isGenerating ? "Gerando..." : "Gerar Foto Instagram"}
       </Button>
     </form>
+    </div>
   );
 };

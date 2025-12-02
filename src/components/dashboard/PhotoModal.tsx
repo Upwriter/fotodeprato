@@ -223,6 +223,7 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                     onGenerate={optimizeForInstagram}
                     isGenerating={isOptimizingForInstagram}
                     dishName={photo.dish_name}
+                    photoUrl={photo.optimized_url || photo.original_url}
                   />
                 </div>
 
