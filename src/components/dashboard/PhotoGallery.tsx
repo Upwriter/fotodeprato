@@ -92,12 +92,12 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, onRetry, isRetrying
   if (photos.length === 0) {
     return (
       <Card className="shadow-card">
-        <CardContent className="p-12 text-center">
-          <ImageIcon className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
-          <h3 className="text-xl font-semibold text-foreground mb-2">
+        <CardContent className="p-6 sm:p-12 text-center">
+          <ImageIcon className="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-muted-foreground mb-4" />
+          <h3 className="text-lg sm:text-xl font-semibold text-foreground mb-2">
             Nenhuma foto ainda
           </h3>
-          <p className="text-muted-foreground">
+          <p className="text-sm sm:text-base text-muted-foreground">
             Envie sua primeira foto para começar a otimizar suas imagens
           </p>
         </CardContent>
@@ -109,10 +109,10 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, onRetry, isRetrying
     <>
       <Card className="shadow-card">
         <CardHeader>
-          <CardTitle>Suas Fotos Otimizadas</CardTitle>
+          <CardTitle className="text-lg sm:text-xl">Suas Fotos Otimizadas</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map((photo) => (
               <div
                 key={photo.id}
@@ -129,19 +129,19 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, onRetry, isRetrying
                     <PhotoProcessingLoader dishName={photo.dish_name || undefined} />
                   )}
                 </div>
-                <div className="p-3 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-medium text-sm text-foreground line-clamp-1">
+                <div className="p-2 sm:p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-1 sm:gap-2">
+                    <h4 className="font-medium text-xs sm:text-sm text-foreground line-clamp-1">
                       {photo.dish_name || "Sem nome"}
                     </h4>
                     <StatusBadge status={photo.status} error={photo.processing_error} />
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1 sm:gap-2">
                     {photo.status === "completed" && photo.optimized_url && (
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 min-h-[44px] text-xs sm:text-sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDownload(
@@ -150,28 +150,29 @@ export const PhotoGallery = ({ photos, onDelete, isDeleting, onRetry, isRetrying
                           );
                         }}
                       >
-                        <Download className="h-3 w-3 mr-1" />
-                        Baixar
+                        <Download className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Baixar</span>
                       </Button>
                     )}
                     {photo.status === "failed" && (
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1"
+                        className="flex-1 min-h-[44px] text-xs"
                         onClick={(e) => {
                           e.stopPropagation();
                           onRetry(photo.id);
                         }}
                         disabled={isRetrying}
                       >
-                        <RotateCcw className="h-3 w-3 mr-1" />
-                        Tentar Novamente
+                        <RotateCcw className="h-3 w-3 sm:mr-1" />
+                        <span className="hidden sm:inline">Tentar</span>
                       </Button>
                     )}
                     <Button
                       variant="destructive"
                       size="sm"
+                      className="min-h-[44px] min-w-[44px]"
                       onClick={(e) => {
                         e.stopPropagation();
                         setPhotoToDelete(photo.id);

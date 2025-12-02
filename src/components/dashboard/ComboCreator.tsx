@@ -83,11 +83,11 @@ export const ComboCreator = ({
   return (
     <Card className="shadow-card">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
           <Layers className="h-5 w-5" />
           Criar Combo
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-sm">
           Combine de 2 a 5 fotos (da galeria ou novas) em uma única composição profissional
         </CardDescription>
       </CardHeader>
@@ -129,11 +129,11 @@ export const ComboCreator = ({
           </div>
 
           {completedPhotos.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-6 sm:py-8">
               Você não tem fotos otimizadas na galeria. Adicione fotos novas abaixo.
             </p>
           ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
               {completedPhotos.map((photo) => {
                 const isSelected = selectedPhotoIds.includes(photo.id);
                 const isDisabled = !isSelected && totalSelected >= 5;
@@ -193,7 +193,7 @@ export const ComboCreator = ({
         <Button
           onClick={handleCreateCombo}
           disabled={!canCreate || isCreating || !hasEnoughCredits}
-          className="w-full"
+          className="w-full min-h-[48px]"
           size="lg"
         >
           {isCreating ? (

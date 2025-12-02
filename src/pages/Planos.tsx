@@ -157,18 +157,18 @@ const Planos = () => {
       
       <main className="flex-grow">
         {/* Hero Section */}
-        <section className="container mx-auto px-4 py-16 md:py-24">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+        <section className="container mx-auto px-4 py-12 sm:py-16 md:py-24">
+          <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               Escolha o Plano Ideal para Seu Restaurante
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-base sm:text-lg text-muted-foreground">
               Transforme as fotos do seu cardápio com inteligência artificial e atraia mais clientes
             </p>
           </div>
 
           {/* Plans Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12 sm:mb-16">
             {plans.map((plan) => (
               <Card 
                 key={plan.name} 
@@ -183,17 +183,17 @@ const Planos = () => {
                 )}
                 
                 <CardHeader className="text-center pb-4">
-                  <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
+                  <CardTitle className="text-xl sm:text-2xl mb-2">{plan.name}</CardTitle>
                   <div className="mb-2">
-                    <span className="text-4xl font-bold text-primary">{plan.price}</span>
-                    {plan.period && <span className="text-muted-foreground">{plan.period}</span>}
+                    <span className="text-3xl sm:text-4xl font-bold text-primary">{plan.price}</span>
+                    {plan.period && <span className="text-sm sm:text-base text-muted-foreground">{plan.period}</span>}
                   </div>
-                  <CardDescription className="font-semibold text-base">
+                  <CardDescription className="font-semibold text-sm sm:text-base">
                     {plan.photos}
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3">
                   {plan.features.map((feature, index) => (
                     <div key={index} className="flex items-start gap-2">
                       <feature.icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
@@ -205,7 +205,7 @@ const Planos = () => {
                 <CardFooter>
                   {plan.id === "free" ? (
                     <Button 
-                      className="w-full"
+                      className="w-full min-h-[48px]"
                       variant="outline"
                       asChild
                     >
@@ -213,7 +213,7 @@ const Planos = () => {
                     </Button>
                   ) : (
                     <Button 
-                      className="w-full"
+                      className="w-full min-h-[48px]"
                       variant={plan.popular ? "default" : "outline"}
                       onClick={() => handleCheckout(plan.id)}
                       disabled={loadingPlan === plan.id}
@@ -235,7 +235,7 @@ const Planos = () => {
 
           {/* FAQ Section */}
           <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold text-center mb-8">Perguntas Frequentes</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-center mb-6 sm:mb-8">Perguntas Frequentes</h2>
             <Accordion type="single" collapsible className="w-full">
               {faqs.map((faq, index) => (
                 <AccordionItem key={index} value={`item-${index}`}>
@@ -251,9 +251,9 @@ const Planos = () => {
           </div>
 
           {/* CTA Final */}
-          <div className="text-center mt-16">
-            <h3 className="text-2xl font-bold mb-4">Pronto para transformar suas fotos?</h3>
-            <Button size="lg" className="text-lg px-8" asChild>
+          <div className="text-center mt-12 sm:mt-16">
+            <h3 className="text-xl sm:text-2xl font-bold mb-4">Pronto para transformar suas fotos?</h3>
+            <Button size="lg" className="text-base sm:text-lg px-6 sm:px-8 min-h-[48px]" asChild>
               <Link to="/auth">Comece Grátis Agora</Link>
             </Button>
           </div>
