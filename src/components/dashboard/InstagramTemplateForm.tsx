@@ -24,6 +24,7 @@ export interface InstagramTemplateData {
   promoPrice?: string;
   customText?: string;
   logoPosition: "top-left" | "top-right" | "bottom-left" | "bottom-right" | "center";
+  logoSize: "small" | "medium" | "large";
   template: "minimalist" | "promotion" | "menu" | "premium";
 }
 
@@ -36,6 +37,7 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
     promoPrice: "",
     customText: "",
     logoPosition: "top-left",
+    logoSize: "medium",
     template: "minimalist",
   });
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -99,6 +101,12 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
     { value: "bottom-left", label: "Inferior Esquerdo" },
     { value: "bottom-right", label: "Inferior Direito" },
     { value: "center", label: "Centro" },
+  ];
+
+  const logoSizes = [
+    { value: "small", label: "Pequeno", description: "8-10% da largura" },
+    { value: "medium", label: "Médio", description: "12-15% da largura" },
+    { value: "large", label: "Grande", description: "18-22% da largura" },
   ];
 
   const templateExamples = [
@@ -189,6 +197,35 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
                   className="flex items-center justify-center rounded-md border-2 border-muted bg-card px-2 py-1.5 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer text-xs transition-all"
                 >
                   {position.label}
+                </Label>
+              </div>
+            ))}
+          </RadioGroup>
+        </div>
+      )}
+
+      {/* Logo Size */}
+      {logoPreview && (
+        <div className="space-y-2">
+          <Label className="text-sm">Tamanho do Logo</Label>
+          <RadioGroup
+            value={formData.logoSize}
+            onValueChange={(value) => setFormData({ ...formData, logoSize: value as any })}
+            className="grid grid-cols-3 gap-1.5"
+          >
+            {logoSizes.map((size) => (
+              <div key={size.value}>
+                <RadioGroupItem
+                  value={size.value}
+                  id={`size-${size.value}`}
+                  className="peer sr-only"
+                />
+                <Label
+                  htmlFor={`size-${size.value}`}
+                  className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-card px-2 py-1.5 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer transition-all"
+                >
+                  <span className="text-xs font-medium">{size.label}</span>
+                  <span className="text-[9px] text-muted-foreground">{size.description}</span>
                 </Label>
               </div>
             ))}

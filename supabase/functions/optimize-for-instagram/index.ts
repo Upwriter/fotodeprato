@@ -26,7 +26,7 @@ function buildTemplatePrompt(templateData: any): string {
     return "Redimensione esta imagem para o formato quadrado 1080x1080px perfeito para o Instagram. Mantenha a comida centralizada e preserve toda a qualidade visual. Se necessário, adicione um fundo desfocado suave nas laterais para preencher o quadrado sem distorcer a imagem.";
   }
 
-  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition } = templateData;
+  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition, logoSize } = templateData;
 
   let basePrompt = `Crie uma imagem PROFISSIONAL para Instagram (1080x1080px) da comida mostrada na foto.
 
@@ -107,12 +107,18 @@ IMPORTANTE: Mantenha a comida EXATAMENTE como está na foto original. Não adici
       "bottom-right": "canto inferior direito",
       "center": "centralizado no topo"
     };
+
+    const sizeMap: Record<string, string> = {
+      "small": "8-10% da largura total da imagem (discreto)",
+      "medium": "12-15% da largura total da imagem (padrão)",
+      "large": "18-22% da largura total da imagem (destacado)"
+    };
     
     basePrompt += `\nLOGO:
 - Uma SEGUNDA IMAGEM foi fornecida contendo o logo do restaurante
 - COPIE E COLE esse logo EXATAMENTE como está na segunda imagem
 - Posicione o logo no ${positionMap[logoPosition] || "canto superior esquerdo"}
-- Tamanho do logo: 10-15% da largura total da imagem
+- Tamanho do logo: ${sizeMap[logoSize] || sizeMap["medium"]}
 - Mantenha o logo em ALTA QUALIDADE e proporções originais
 - O logo deve ser nítido e claramente visível
 `;
