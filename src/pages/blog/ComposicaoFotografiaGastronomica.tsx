@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/SEOHead";
 
 const ComposicaoFotografiaGastronomica = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Composição na Fotografia Gastronômica: Regras e Como Quebrá-las"
+        description="Domine as regras de composição fotográfica e aprenda quando quebrá-las para criar fotos de comida profissionais que vendem."
+        url="https://www.fotodeprato.com.br/blog/composicao-fotografia-gastronomica"
+        type="article"
+        publishedTime="2024-11-28"
+        author="Ana Silva"
+      />
       <Header />
       
       <article className="container mx-auto px-4 pt-32 pb-20 max-w-4xl">

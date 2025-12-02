@@ -3,10 +3,19 @@ import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/SEOHead";
 
 const GoogleMeuNegocioRestaurantes = () => {
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead
+        title="Google Meu Negócio: Transformando Buscas em Mesas Lotadas"
+        description="Guia completo para otimizar o perfil do Google Meu Negócio do seu restaurante e aumentar visibilidade, avaliações e clientes."
+        url="https://www.fotodeprato.com.br/blog/google-meu-negocio-restaurantes"
+        type="article"
+        publishedTime="2024-11-20"
+        author="Pedro Santos"
+      />
       <Header />
       
       <article className="container mx-auto px-4 pt-32 pb-20 max-w-4xl">
