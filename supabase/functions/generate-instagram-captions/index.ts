@@ -113,12 +113,56 @@ Retorne APENAS as 4 legendas, separadas por "---" (três hífens em uma linha). 
 
     if (updateError) throw updateError;
 
+    // Log AI usage
+    await supabaseClient.from("ai_usage_logs").insert({
+      user_id: photo.user_id,
+      operation_type: "instagram_captions",
+      model_used: "google/gemini-2.5-flash",
+      estimated_cost_brl: 0.01,
+      photo_id: photoId,
+      status: "success",
+    });
+
     return new Response(
       JSON.stringify({ captions }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     console.error("Error generating Instagram captions:", error);
+
+    // Try to log failed AI usage
+    try {
+      const body = await req.json().catch(() => ({}));
+      const reqPhotoId = body.photoId;
+
+      if (reqPhotoId) {
+        const supabaseClient = createClient(
+          Deno.env.get("SUPABASE_URL") ?? "",
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+        );
+
+        const { data: photoData } = await supabaseClient
+          .from("photos")
+          .select("user_id")
+          .eq("id", reqPhotoId)
+          .single();
+
+        if (photoData) {
+          await supabaseClient.from("ai_usage_logs").insert({
+            user_id: photoData.user_id,
+            operation_type: "instagram_captions",
+            model_used: "google/gemini-2.5-flash",
+            estimated_cost_brl: 0.01,
+            photo_id: reqPhotoId,
+            status: "failed",
+            error_message: error instanceof Error ? error.message : "Unknown error",
+          });
+        }
+      }
+    } catch (logError) {
+      console.error("Failed to log AI usage error:", logError);
+    }
+
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

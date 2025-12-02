@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_usage_logs: {
+        Row: {
+          combo_id: string | null
+          created_at: string
+          error_message: string | null
+          estimated_cost_brl: number
+          id: string
+          metadata: Json | null
+          model_used: string
+          operation_type: string
+          photo_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          combo_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          estimated_cost_brl?: number
+          id?: string
+          metadata?: Json | null
+          model_used: string
+          operation_type: string
+          photo_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          combo_id?: string | null
+          created_at?: string
+          error_message?: string | null
+          estimated_cost_brl?: number
+          id?: string
+          metadata?: Json | null
+          model_used?: string
+          operation_type?: string
+          photo_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       combo_photos: {
         Row: {
           combo_name: string | null

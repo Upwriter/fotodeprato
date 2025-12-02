@@ -306,12 +306,70 @@ serve(async (req) => {
 
     if (updateError) throw updateError;
 
+    // Log AI usage
+    const logData: any = {
+      user_id: item.user_id,
+      operation_type: "instagram_template",
+      model_used: "google/gemini-3-pro-image-preview",
+      estimated_cost_brl: 0.11,
+      status: "success",
+      metadata: {
+        template_style: templateData?.template,
+        has_logo: !!templateData?.logo,
+      },
+    };
+
+    if (photoId) logData.photo_id = photoId;
+    if (comboId) logData.combo_id = comboId;
+
+    await supabaseClient.from("ai_usage_logs").insert(logData);
+
     return new Response(
       JSON.stringify({ instagram_optimized_url: publicUrl }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {
     console.error("Error optimizing for Instagram:", error);
+
+    // Try to log failed AI usage
+    try {
+      const { photoId, comboId, imageUrl } = await req.json();
+      const isCombo = !!comboId;
+      const itemId = isCombo ? comboId : photoId;
+      const tableName = isCombo ? "combo_photos" : "photos";
+
+      if (itemId) {
+        const supabaseClient = createClient(
+          Deno.env.get("SUPABASE_URL") ?? "",
+          Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+        );
+
+        const { data: item } = await supabaseClient
+          .from(tableName)
+          .select("user_id")
+          .eq("id", itemId)
+          .single();
+
+        if (item) {
+          const logData: any = {
+            user_id: item.user_id,
+            operation_type: "instagram_template",
+            model_used: "google/gemini-3-pro-image-preview",
+            estimated_cost_brl: 0.11,
+            status: "failed",
+            error_message: error instanceof Error ? error.message : "Unknown error",
+          };
+
+          if (photoId) logData.photo_id = photoId;
+          if (comboId) logData.combo_id = comboId;
+
+          await supabaseClient.from("ai_usage_logs").insert(logData);
+        }
+      }
+    } catch (logError) {
+      console.error("Failed to log AI usage error:", logError);
+    }
+
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Unknown error" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
