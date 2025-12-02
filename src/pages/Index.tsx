@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight, Palette, Layers, Instagram, PenTool } from "lucide-react";
+import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight, Palette, Layers, Instagram, PenTool, Quote, Star, User } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import heroFood from "@/assets/hero-food.jpg";
@@ -63,6 +63,33 @@ const Index = () => {
       number: "04",
       title: "Baixe",
       description: "Receba fotos profissionais prontas para uso"
+    }
+  ];
+
+  const testimonials = [
+    {
+      name: "Carlos Mendes",
+      restaurant: "Burger House - São Paulo",
+      text: "Nossas vendas no iFood aumentaram 40% no primeiro mês. As fotos ficam tão profissionais que os clientes comentam que o prato chega igual à foto!",
+      rating: 5
+    },
+    {
+      name: "Mariana Tanaka",
+      restaurant: "Sushi Premium - Rio de Janeiro",
+      text: "Economizamos R$2.000 por mês que gastávamos com fotógrafo. A IA captura perfeitamente os detalhes dos pratos japoneses.",
+      rating: 5
+    },
+    {
+      name: "Roberto Silva",
+      restaurant: "Pizzaria Napoli - Curitiba",
+      text: "O recurso de combos é incrível! Montei promoções visuais que aumentaram nosso ticket médio em 25%.",
+      rating: 5
+    },
+    {
+      name: "Fernanda Costa",
+      restaurant: "Doce Sabor - Belo Horizonte",
+      text: "As legendas com IA economizam pelo menos 1 hora por dia nas postagens do Instagram. Nosso engajamento triplicou!",
+      rating: 5
     }
   ];
 
@@ -319,6 +346,46 @@ const Index = () => {
                 </div>
               </CardContent>
             </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials Section */}
+      <section className="py-12 sm:py-20 px-4 bg-muted/30">
+        <div className="container mx-auto">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">O Que Nossos Clientes Dizem</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              Restaurantes que já transformaram suas vendas com Foto de Prato
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {testimonials.map((testimonial, index) => (
+              <Card key={index} className="border-none shadow-lg hover:shadow-xl transition-shadow">
+                <CardContent className="pt-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                      <User className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-sm sm:text-base">{testimonial.name}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">{testimonial.restaurant}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-0.5 mb-3">
+                    {[...Array(testimonial.rating)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <div className="relative">
+                    <Quote className="w-6 h-6 text-primary/20 absolute -top-1 -left-1" />
+                    <p className="text-sm sm:text-base text-muted-foreground pl-4">
+                      {testimonial.text}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
