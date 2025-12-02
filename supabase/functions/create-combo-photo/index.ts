@@ -336,6 +336,16 @@ serve(async (req) => {
 
     console.log('[CREATE-COMBO] Combo completed successfully');
 
+    // Log AI usage
+    await supabaseAdmin.from("ai_usage_logs").insert({
+      user_id: user.id,
+      operation_type: "combo_creation",
+      model_used: "google/gemini-3-pro-image-preview",
+      estimated_cost_brl: 0.11,
+      combo_id: combo.id,
+      status: "success",
+    });
+
     return new Response(
       JSON.stringify({ 
         success: true, 
@@ -354,7 +364,7 @@ serve(async (req) => {
     
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
     
-    // Try to update combo status to failed if we have a combo ID
+    // Try to update combo status to failed and log failed AI usage
     try {
       const { photoIds } = await req.json().catch(() => ({}));
       if (photoIds) {
@@ -367,6 +377,29 @@ serve(async (req) => {
         
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
+          // Get the combo ID
+          const { data: failedCombo } = await supabase
+            .from('combo_photos')
+            .select('id')
+            .eq('user_id', user.id)
+            .eq('status', 'processing')
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .single();
+
+          if (failedCombo) {
+            // Log failed AI usage
+            await supabase.from("ai_usage_logs").insert({
+              user_id: user.id,
+              operation_type: "combo_creation",
+              model_used: "google/gemini-3-pro-image-preview",
+              estimated_cost_brl: 0.11,
+              combo_id: failedCombo.id,
+              status: "failed",
+              error_message: errorMessage,
+            });
+          }
+
           await supabase
             .from('combo_photos')
             .update({ 

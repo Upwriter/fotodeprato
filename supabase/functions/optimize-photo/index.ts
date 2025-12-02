@@ -204,6 +204,16 @@ serve(async (req) => {
       throw new Error(`Failed to update photo record: ${updateError.message}`);
     }
 
+    // Log AI usage
+    await supabaseClient.from("ai_usage_logs").insert({
+      user_id: user.id,
+      operation_type: "photo_optimization",
+      model_used: "google/gemini-3-pro-image-preview",
+      estimated_cost_brl: 0.11,
+      photo_id: photoId,
+      status: "success",
+    });
+
     // Increment photos_used_this_month in profile
     const { data: profile } = await supabaseClient
       .from("profiles")
@@ -246,13 +256,33 @@ serve(async (req) => {
     console.error("Error in optimize-photo:", error);
     const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
 
-    // Try to update photo status to failed
+    // Try to update photo status to failed and log failed AI usage
     if (photoId) {
       try {
         const supabaseClient = createClient(
           Deno.env.get("SUPABASE_URL") ?? "",
           Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
         );
+
+        // Get auth header to extract user ID
+        const authHeader = req.headers.get("authorization");
+        if (authHeader) {
+          const token = authHeader.replace("Bearer ", "");
+          const { data: { user } } = await supabaseClient.auth.getUser(token);
+          
+          if (user) {
+            // Log failed AI usage
+            await supabaseClient.from("ai_usage_logs").insert({
+              user_id: user.id,
+              operation_type: "photo_optimization",
+              model_used: "google/gemini-3-pro-image-preview",
+              estimated_cost_brl: 0.11,
+              photo_id: photoId,
+              status: "failed",
+              error_message: errorMessage,
+            });
+          }
+        }
         
         await supabaseClient
           .from("photos")
