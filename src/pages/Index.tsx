@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight } from "lucide-react";
+import { Camera, Sparkles, TrendingUp, Clock, CheckCircle, ArrowRight, Palette, Layers, Instagram, PenTool } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import heroFood from "@/assets/hero-food.jpg";
@@ -242,6 +242,87 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Exclusive Features Section */}
+      <section className="py-12 sm:py-20 px-4">
+        <div className="container mx-auto">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">Mais que Fotos Bonitas</h2>
+            <p className="text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              Recursos exclusivos para transformar suas fotos em ferramentas de marketing
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-4xl mx-auto">
+            <Card className="border-none shadow-lg hover:shadow-xl transition-shadow bg-gradient-to-br from-primary/5 to-primary/10">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Palette className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold mb-2">Troque o Fundo Instantaneamente</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground">
+                      Escolha entre fundos profissionais como madeira rústica, mármore branco ou concreto para destacar seus pratos sem precisar de estúdio fotográfico.
+                    </p>
+                    <Badge variant="outline" className="mt-3">Plano Pro</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-lg hover:shadow-xl transition-shadow bg-gradient-to-br from-primary/5 to-primary/10">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <Layers className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold mb-2">Crie Combos Irresistíveis</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground">
+                      Junte vários pratos em uma única foto profissional. Perfeito para promoções e cardápios digitais que vendem mais.
+                    </p>
+                    <Badge variant="outline" className="mt-3">Plano Pro</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-lg hover:shadow-xl transition-shadow bg-gradient-to-br from-secondary/5 to-secondary/10">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                    <Instagram className="w-6 h-6 text-secondary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold mb-2">Pronto para Instagram</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground">
+                      Fotos otimizadas no formato 1080x1080px com sua logo, preços e textos personalizados. Arte pronta para postar!
+                    </p>
+                    <Badge variant="outline" className="mt-3 border-secondary text-secondary">Plano Ilimitado</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-lg hover:shadow-xl transition-shadow bg-gradient-to-br from-secondary/5 to-secondary/10">
+              <CardContent className="pt-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center flex-shrink-0">
+                    <PenTool className="w-6 h-6 text-secondary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold mb-2">Legendas com IA</h3>
+                    <p className="text-sm sm:text-base text-muted-foreground">
+                      Legendas criativas geradas automaticamente para suas postagens. Economize tempo e aumente o engajamento.
+                    </p>
+                    <Badge variant="outline" className="mt-3 border-secondary text-secondary">Plano Ilimitado</Badge>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing Section */}
       <section className="py-12 sm:py-20 px-4 bg-muted/30">
         <div className="container mx-auto">
@@ -268,7 +349,11 @@ const Index = () => {
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    Referral: +1 foto
+                    Referral: +1 foto por indicação
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Máximo de 3 referrals
                   </li>
                 </ul>
               </CardContent>
@@ -287,7 +372,11 @@ const Index = () => {
                 <ul className="space-y-3 mb-6">
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    Tudo do Free
+                    Tudo do plano Free
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Download das fotos
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
@@ -308,16 +397,24 @@ const Index = () => {
                     <span className="text-4xl font-bold text-primary">R$ 24,90</span>
                     <span className="text-muted-foreground">/mês</span>
                   </div>
-                  <p className="text-muted-foreground font-semibold">20 fotos/mês</p>
+                  <p className="text-muted-foreground font-semibold">20 créditos/mês</p>
                 </div>
                 <ul className="space-y-3 mb-6">
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    Tudo do Starter
+                    Tudo do plano Starter
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    Mudar fundo da foto
+                    Mudar o fundo da foto
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Criar combos
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    20 créditos compartilhados
                   </li>
                 </ul>
               </CardContent>
@@ -328,7 +425,7 @@ const Index = () => {
                 <div className="text-center mb-6">
                   <h3 className="text-2xl font-bold mb-2">Ilimitado</h3>
                   <div className="mb-4">
-                    <span className="text-4xl font-bold text-primary">R$ 59,90</span>
+                    <span className="text-4xl font-bold text-primary">R$ 69,90</span>
                     <span className="text-muted-foreground">/mês</span>
                   </div>
                   <p className="text-muted-foreground font-semibold">Fotos ilimitadas</p>
@@ -336,7 +433,15 @@ const Index = () => {
                 <ul className="space-y-3 mb-6">
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
-                    Tudo do Pro
+                    Tudo do plano Pro
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Fotos ilimitadas
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <CheckCircle className="w-4 h-4 text-primary" />
+                    Combos ilimitados
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <CheckCircle className="w-4 h-4 text-primary" />
