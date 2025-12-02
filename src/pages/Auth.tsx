@@ -177,14 +177,14 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 p-4 safe-pb">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 sm:mb-8">
           <Link to="/" className="inline-block mb-4">
-            <img src={logo} alt="Foto de Prato" className="h-16 mx-auto" />
+            <img src={logo} alt="Foto de Prato" className="h-12 sm:h-16 mx-auto" />
           </Link>
-          <h1 className="text-3xl font-bold mb-2">Bem-vindo ao Foto de Prato</h1>
-          <p className="text-muted-foreground">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Bem-vindo ao Foto de Prato</h1>
+          <p className="text-sm sm:text-base text-muted-foreground">
             Transforme fotos do seu cardápio com IA
           </p>
         </div>
@@ -243,7 +243,7 @@ const Auth = () => {
                     )}
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button type="submit" className="w-full min-h-[48px]" disabled={isLoading}>
                     {isLoading ? "Entrando..." : "Entrar"}
                   </Button>
                 </form>
@@ -324,7 +324,7 @@ const Auth = () => {
                     )}
                   </div>
 
-                  <Button type="submit" className="w-full" disabled={isLoading}>
+                  <Button type="submit" className="w-full min-h-[48px]" disabled={isLoading}>
                     {isLoading ? "Criando conta..." : "Criar Conta"}
                   </Button>
                 </form>

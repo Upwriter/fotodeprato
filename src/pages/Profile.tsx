@@ -85,30 +85,30 @@ const Profile = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main className="flex-1 container mx-auto px-4 py-8 mt-24">
-        <div className="max-w-5xl mx-auto space-y-8">
+      <main className="flex-1 container mx-auto px-4 py-6 sm:py-8 mt-20 sm:mt-24">
+        <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
           {/* Header */}
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-2">Meu Perfil</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">Meu Perfil</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
               Gerencie suas informações e acompanhe seu histórico
             </p>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 lg:grid-cols-3">
             {/* Profile Info Card */}
             <Card className="lg:col-span-2 shadow-card">
               <CardHeader>
-                <CardTitle>Informações do Restaurante</CardTitle>
-                <CardDescription>Atualize os dados do seu estabelecimento</CardDescription>
+                <CardTitle className="text-lg sm:text-xl">Informações do Restaurante</CardTitle>
+                <CardDescription className="text-sm">Atualize os dados do seu estabelecimento</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* Avatar Section */}
-                <div className="flex items-center gap-6">
-                  <Avatar className="h-24 w-24">
+                <div className="flex items-center gap-4 sm:gap-6">
+                  <Avatar className="h-20 w-20 sm:h-24 sm:w-24">
                     <AvatarImage src={profile.avatar_url || ""} />
                     <AvatarFallback>
-                      <User className="h-12 w-12" />
+                      <User className="h-10 w-10 sm:h-12 sm:w-12" />
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1">
@@ -163,22 +163,23 @@ const Profile = () => {
                     <Input value={user?.email || ""} disabled />
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 flex-col sm:flex-row">
                     {isEditing ? (
                       <>
-                        <Button type="submit" disabled={isUpdating}>
+                        <Button type="submit" disabled={isUpdating} className="min-h-[44px]">
                           {isUpdating ? "Salvando..." : "Salvar"}
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={() => setIsEditing(false)}
+                          className="min-h-[44px]"
                         >
                           Cancelar
                         </Button>
                       </>
                     ) : (
-                      <Button type="button" onClick={handleEditToggle}>
+                      <Button type="button" onClick={handleEditToggle} className="min-h-[44px]">
                         Editar Perfil
                       </Button>
                     )}
@@ -249,11 +250,11 @@ const Profile = () => {
           {/* Subscription History */}
           <Card className="shadow-card">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
                 <CreditCard className="h-5 w-5" />
                 Histórico de Assinaturas
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-sm">
                 Últimas transações e mudanças de plano
               </CardDescription>
             </CardHeader>

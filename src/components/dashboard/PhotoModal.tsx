@@ -4,6 +4,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { Download, Sparkles, Copy, Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,6 +17,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { InstagramTemplateForm, InstagramTemplateData } from "./InstagramTemplateForm";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Photo {
   id: string;
@@ -32,6 +39,7 @@ interface PhotoModalProps {
 
 export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: PhotoModalProps) => {
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   const [isGeneratingCaptions, setIsGeneratingCaptions] = useState(false);
   const [isOptimizingForInstagram, setIsOptimizingForInstagram] = useState(false);
   const [captions, setCaptions] = useState<string[]>(photo.instagram_captions || []);
@@ -104,59 +112,60 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
     });
     setTimeout(() => setCopiedIndex(null), 2000);
   };
+  
   if (photo.status !== "completed" || !photo.optimized_url) {
+    const Content = (
+      <>
+        <div className="aspect-square rounded-lg overflow-hidden">
+          <img
+            src={photo.original_url}
+            alt={photo.dish_name || "Original"}
+            className="w-full h-full object-contain bg-muted"
+          />
+        </div>
+      </>
+    );
+
+    if (isMobile) {
+      return (
+        <Drawer open={isOpen} onOpenChange={onClose}>
+          <DrawerContent>
+            <DrawerHeader>
+              <DrawerTitle>{photo.dish_name || "Foto"}</DrawerTitle>
+            </DrawerHeader>
+            <div className="px-4 pb-4">
+              {Content}
+            </div>
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>{photo.dish_name || "Foto"}</DialogTitle>
           </DialogHeader>
-          <div className="aspect-square rounded-lg overflow-hidden">
-            <img
-              src={photo.original_url}
-              alt={photo.dish_name || "Original"}
-              className="w-full h-full object-contain bg-muted"
-            />
-          </div>
+          {Content}
         </DialogContent>
       </Dialog>
     );
   }
 
-  return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] flex flex-col">
-        <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="flex items-center justify-between">
-            <span>{photo.dish_name || "Foto"}</span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                onDownload(
-                  photo.optimized_url!,
-                  `${photo.dish_name || "foto"}-otimizada.jpg`
-                )
-              }
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Baixar Otimizada
-            </Button>
-          </DialogTitle>
-        </DialogHeader>
+  const mainContent = (
+    <Tabs defaultValue="comparison" className="w-full flex flex-col min-h-0 flex-1">
+      <TabsList className="grid w-full grid-cols-3 sm:grid-cols-4 flex-shrink-0">
+        <TabsTrigger value="comparison" className="text-xs sm:text-sm">Comparação</TabsTrigger>
+        <TabsTrigger value="original" className="text-xs sm:text-sm">Original</TabsTrigger>
+        <TabsTrigger value="optimized" className="text-xs sm:text-sm">Otimizada</TabsTrigger>
+        {userPlan === "unlimited" && (
+          <TabsTrigger value="instagram" className="text-xs sm:text-sm">Instagram</TabsTrigger>
+        )}
+      </TabsList>
 
-        <Tabs defaultValue="comparison" className="w-full flex flex-col min-h-0 flex-1">
-          <TabsList className="grid w-full grid-cols-4 flex-shrink-0">
-            <TabsTrigger value="comparison">Comparação</TabsTrigger>
-            <TabsTrigger value="original">Original</TabsTrigger>
-            <TabsTrigger value="optimized">Otimizada</TabsTrigger>
-            {userPlan === "unlimited" && (
-              <TabsTrigger value="instagram">Instagram</TabsTrigger>
-            )}
-          </TabsList>
-
-          <TabsContent value="comparison" className="mt-4">
-            <div className="grid grid-cols-2 gap-4">
+      <TabsContent value="comparison" className="mt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <p className="text-sm font-medium text-muted-foreground text-center">
                   Original
@@ -204,12 +213,12 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
             </div>
           </TabsContent>
 
-          {userPlan === "unlimited" && (
-            <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-4">
-                {/* Template Form */}
-                <div className="space-y-3">
-                  <h3 className="text-base font-semibold sticky top-0 bg-background py-2 z-10">Personalizar Foto Instagram</h3>
+      {userPlan === "unlimited" && (
+        <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pb-4">
+            {/* Template Form */}
+            <div className="space-y-3">
+              <h3 className="text-sm sm:text-base font-semibold sticky top-0 bg-background py-2 z-10">Personalizar Foto Instagram</h3>
                   <InstagramTemplateForm
                     onGenerate={optimizeForInstagram}
                     isGenerating={isOptimizingForInstagram}
@@ -217,9 +226,9 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                   />
                 </div>
 
-                {/* Preview and Download */}
-                <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
-                  <h3 className="text-base font-semibold">Preview</h3>
+            {/* Preview and Download */}
+            <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
+              <h3 className="text-sm sm:text-base font-semibold">Preview</h3>
                   {instagramUrl ? (
                     <div className="space-y-3">
                       <div className="aspect-square rounded-lg overflow-hidden border">
@@ -304,8 +313,63 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                 </div>
               </div>
             </TabsContent>
-          )}
-        </Tabs>
+      )}
+    </Tabs>
+  );
+
+  if (isMobile) {
+    return (
+      <Drawer open={isOpen} onOpenChange={onClose}>
+        <DrawerContent className="max-h-[95vh]">
+          <DrawerHeader className="flex-shrink-0">
+            <DrawerTitle className="flex flex-col gap-2">
+              <span className="text-base">{photo.dish_name || "Foto"}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  onDownload(
+                    photo.optimized_url!,
+                    `${photo.dish_name || "foto"}-otimizada.jpg`
+                  )
+                }
+                className="min-h-[44px]"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Baixar Otimizada
+              </Button>
+            </DrawerTitle>
+          </DrawerHeader>
+          <div className="px-4 pb-4 overflow-y-auto flex-1">
+            {mainContent}
+          </div>
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-6xl max-h-[90vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
+          <DialogTitle className="flex items-center justify-between">
+            <span>{photo.dish_name || "Foto"}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                onDownload(
+                  photo.optimized_url!,
+                  `${photo.dish_name || "foto"}-otimizada.jpg`
+                )
+              }
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Baixar Otimizada
+            </Button>
+          </DialogTitle>
+        </DialogHeader>
+        {mainContent}
       </DialogContent>
     </Dialog>
   );
