@@ -109,12 +109,12 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {/* Examples Gallery */}
-      <div className="space-y-3">
-        <Label className="text-base font-semibold">Exemplos de Estilos</Label>
-        <p className="text-sm text-muted-foreground">Clique em um exemplo para selecionar o estilo</p>
-        <div className="grid grid-cols-2 gap-3">
+      <div className="space-y-2">
+        <Label className="text-sm font-semibold">Exemplos de Estilos</Label>
+        <p className="text-xs text-muted-foreground">Clique em um exemplo para selecionar</p>
+        <div className="grid grid-cols-4 gap-2">
           {templateExamples.map((example) => {
             const template = templates.find(t => t.value === example.value);
             return (
@@ -122,20 +122,19 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
                 key={example.value}
                 type="button"
                 onClick={() => setFormData({ ...formData, template: example.value as any })}
-                className={`relative rounded-lg overflow-hidden border-2 transition-all hover:scale-105 ${
+                className={`relative rounded-md overflow-hidden border-2 transition-all hover:scale-105 ${
                   formData.template === example.value
-                    ? "border-primary ring-2 ring-primary ring-offset-2"
+                    ? "border-primary ring-1 ring-primary"
                     : "border-muted"
                 }`}
               >
                 <img
                   src={example.image}
                   alt={template?.label}
-                  className="w-full h-32 object-cover"
+                  className="w-full h-20 object-cover"
                 />
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-2">
-                  <p className="text-white font-semibold text-sm">{template?.label}</p>
-                  <p className="text-white/80 text-xs">{template?.description}</p>
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-1">
+                  <p className="text-white font-semibold text-[10px] leading-tight">{template?.label}</p>
                 </div>
               </button>
             );
@@ -143,37 +142,10 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
         </div>
       </div>
 
-      {/* Template Selection */}
-      <div className="space-y-3">
-        <Label className="text-base font-semibold">Estilo Visual</Label>
-        <RadioGroup
-          value={formData.template}
-          onValueChange={(value) => setFormData({ ...formData, template: value as any })}
-          className="grid grid-cols-2 gap-3"
-        >
-          {templates.map((template) => (
-            <div key={template.value}>
-              <RadioGroupItem
-                value={template.value}
-                id={template.value}
-                className="peer sr-only"
-              />
-              <Label
-                htmlFor={template.value}
-                className="flex flex-col items-center justify-center rounded-lg border-2 border-muted bg-card p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer transition-all"
-              >
-                <span className="font-semibold">{template.label}</span>
-                <span className="text-xs text-muted-foreground">{template.description}</span>
-              </Label>
-            </div>
-          ))}
-        </RadioGroup>
-      </div>
-
       {/* Logo Upload */}
-      <div className="space-y-3">
-        <Label htmlFor="logo">Logo do Restaurante (opcional)</Label>
-        <div className="flex items-center gap-3">
+      <div className="space-y-2">
+        <Label htmlFor="logo" className="text-sm">Logo do Restaurante (opcional)</Label>
+        <div className="flex items-center gap-2">
           <Input
             id="logo"
             type="file"
@@ -183,28 +155,27 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
           />
           <Label
             htmlFor="logo"
-            className="flex items-center gap-2 px-4 py-2 border rounded-lg cursor-pointer hover:bg-accent transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm border rounded-md cursor-pointer hover:bg-accent transition-colors"
           >
-            <Upload className="h-4 w-4" />
-            {logoPreview ? "Trocar Logo" : "Upload Logo"}
+            <Upload className="h-3 w-3" />
+            {logoPreview ? "Trocar" : "Upload"}
           </Label>
           {logoPreview && (
-            <div className="w-16 h-16 rounded-lg overflow-hidden border">
-              <img src={logoPreview} alt="Logo preview" className="w-full h-full object-contain" />
+            <div className="w-12 h-12 rounded-md overflow-hidden border">
+              <img src={logoPreview} alt="Logo" className="w-full h-full object-contain" />
             </div>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">Tamanho máximo: 2MB</p>
       </div>
 
       {/* Logo Position */}
       {logoPreview && (
-        <div className="space-y-3">
-          <Label>Posição do Logo</Label>
+        <div className="space-y-2">
+          <Label className="text-sm">Posição do Logo</Label>
           <RadioGroup
             value={formData.logoPosition}
             onValueChange={(value) => setFormData({ ...formData, logoPosition: value as any })}
-            className="grid grid-cols-2 gap-2"
+            className="grid grid-cols-3 gap-1.5"
           >
             {logoPositions.map((position) => (
               <div key={position.value}>
@@ -215,7 +186,7 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
                 />
                 <Label
                   htmlFor={position.value}
-                  className="flex items-center justify-center rounded-md border-2 border-muted bg-card px-3 py-2 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer text-sm transition-all"
+                  className="flex items-center justify-center rounded-md border-2 border-muted bg-card px-2 py-1.5 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary cursor-pointer text-xs transition-all"
                 >
                   {position.label}
                 </Label>
@@ -226,60 +197,64 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName }: In
       )}
 
       {/* Dish Name */}
-      <div className="space-y-2">
-        <Label htmlFor="dishName">Nome do Prato *</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="dishName" className="text-sm">Nome do Prato *</Label>
         <Input
           id="dishName"
           value={formData.dishName}
           onChange={(e) => setFormData({ ...formData, dishName: e.target.value })}
           placeholder="Ex: Hambúrguer Artesanal"
           maxLength={50}
+          className="h-9"
         />
       </div>
 
       {/* Prices */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="normalPrice">Preço Normal (opcional)</Label>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="normalPrice" className="text-sm">Preço Normal</Label>
           <Input
             id="normalPrice"
             value={formData.normalPrice}
             onChange={(e) => setFormData({ ...formData, normalPrice: e.target.value })}
             placeholder="R$ 45,00"
             maxLength={20}
+            className="h-9"
           />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="promoPrice">Preço Promocional (opcional)</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="promoPrice" className="text-sm">Preço Promo</Label>
           <Input
             id="promoPrice"
             value={formData.promoPrice}
             onChange={(e) => setFormData({ ...formData, promoPrice: e.target.value })}
             placeholder="R$ 35,00"
             maxLength={20}
+            className="h-9"
           />
         </div>
       </div>
 
       {/* Custom Text */}
-      <div className="space-y-2">
-        <Label htmlFor="customText">Texto Customizado (opcional)</Label>
+      <div className="space-y-1.5">
+        <Label htmlFor="customText" className="text-sm">Texto Customizado</Label>
         <Textarea
           id="customText"
           value={formData.customText}
           onChange={(e) => setFormData({ ...formData, customText: e.target.value })}
-          placeholder="Texto adicional para a foto..."
+          placeholder="Texto adicional..."
           maxLength={50}
           rows={2}
+          className="text-sm"
         />
-        <p className="text-xs text-muted-foreground">
-          {formData.customText?.length || 0}/50 caracteres
+        <p className="text-[10px] text-muted-foreground">
+          {formData.customText?.length || 0}/50
         </p>
       </div>
 
       {/* Submit Button */}
-      <Button type="submit" disabled={isGenerating} className="w-full">
-        <Sparkles className="h-4 w-4 mr-2" />
+      <Button type="submit" disabled={isGenerating} className="w-full h-9">
+        <Sparkles className="h-3 w-3 mr-2" />
         {isGenerating ? "Gerando..." : "Gerar Foto Instagram"}
       </Button>
     </form>
