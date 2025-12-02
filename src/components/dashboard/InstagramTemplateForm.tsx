@@ -4,8 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Upload, Sparkles, Image as ImageIcon } from "lucide-react";
+import { Upload, Sparkles, Image as ImageIcon, X, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useSavedLogos } from "@/hooks/useSavedLogos";
 import minimalistExample from "@/assets/templates/minimalist-example.jpg";
 import promotionExample from "@/assets/templates/promotion-example.jpg";
 import menuExample from "@/assets/templates/menu-example.jpg";
@@ -34,6 +35,7 @@ export interface InstagramTemplateData {
 
 export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, photoUrl }: InstagramTemplateFormProps) => {
   const { toast } = useToast();
+  const { savedLogos, saveLogo, deleteLogo } = useSavedLogos();
   const [formData, setFormData] = useState<InstagramTemplateData>({
     logo: null,
     dishName: dishName || "",
@@ -66,9 +68,29 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
         const base64 = reader.result as string;
         setLogoPreview(base64);
         setFormData({ ...formData, logo: base64 });
+        // Save logo to localStorage
+        saveLogo(base64);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleSelectSavedLogo = (base64: string) => {
+    setLogoPreview(base64);
+    setFormData({ ...formData, logo: base64 });
+    toast({
+      title: "Logo selecionado",
+      description: "Logo carregado da galeria",
+    });
+  };
+
+  const handleDeleteSavedLogo = (logoId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    deleteLogo(logoId);
+    toast({
+      title: "Logo removido",
+      description: "Logo removido da galeria",
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -292,6 +314,44 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
             </div>
           )}
         </div>
+
+        {/* Saved Logos Gallery */}
+        {savedLogos.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-xs text-muted-foreground">Logos salvos (últimos {savedLogos.length}):</p>
+            <div className="grid grid-cols-5 gap-1.5">
+              {savedLogos.map((savedLogo) => (
+                <button
+                  key={savedLogo.id}
+                  type="button"
+                  onClick={() => handleSelectSavedLogo(savedLogo.base64)}
+                  className={`relative aspect-square rounded-md overflow-hidden border-2 transition-all hover:scale-105 group ${
+                    logoPreview === savedLogo.base64
+                      ? "border-primary ring-1 ring-primary"
+                      : "border-muted hover:border-muted-foreground"
+                  }`}
+                >
+                  <img
+                    src={savedLogo.base64}
+                    alt="Saved logo"
+                    className="w-full h-full object-contain bg-white/50"
+                  />
+                  {logoPreview === savedLogo.base64 && (
+                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
+                      <Check className="h-4 w-4 text-primary" />
+                    </div>
+                  )}
+                  <button
+                    onClick={(e) => handleDeleteSavedLogo(savedLogo.id, e)}
+                    className="absolute top-0.5 right-0.5 p-0.5 bg-destructive text-destructive-foreground rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Logo Position */}
