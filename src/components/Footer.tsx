@@ -9,7 +9,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           {/* Logo and Description */}
           <div className="col-span-1 sm:col-span-2">
-            <img src={logo} alt="Foto de Prato" className="h-8 sm:h-10 mb-3 sm:mb-4 brightness-0 invert" />
+            <img src={logo} alt="Foto de Prato" className="h-24 sm:h-[120px] mb-3 sm:mb-4 brightness-0 invert" />
             <p className="text-sm sm:text-base text-muted-foreground mb-3 sm:mb-4">
               Transforme fotos de cardápio em imagens profissionais que aumentam suas vendas.
               IA especializada em fotografia gastronômica.
