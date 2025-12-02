@@ -11,12 +11,12 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Download, Sparkles, Copy, Check } from "lucide-react";
+import { Download, Sparkles, Copy, Check, ArrowRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { InstagramTemplateForm, InstagramTemplateData } from "./InstagramTemplateForm";
+import { InstagramTextEditor } from "./InstagramTextEditor";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface Combo {
@@ -40,9 +40,10 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [isGeneratingCaptions, setIsGeneratingCaptions] = useState(false);
-  const [isOptimizingForInstagram, setIsOptimizingForInstagram] = useState(false);
+  const [isPreparingImage, setIsPreparingImage] = useState(false);
   const [captions, setCaptions] = useState<string[]>(combo.instagram_captions || []);
-  const [instagramUrl, setInstagramUrl] = useState<string | null>(combo.instagram_optimized_url || null);
+  const [preparedImageUrl, setPreparedImageUrl] = useState<string | null>(null);
+  const [showTextEditor, setShowTextEditor] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const generateCaptions = async () => {
@@ -73,33 +74,48 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
     }
   };
 
-  const optimizeForInstagram = async (templateData: InstagramTemplateData) => {
-    setIsOptimizingForInstagram(true);
+  const prepareImageForInstagram = async () => {
+    setIsPreparingImage(true);
     try {
       const { data, error } = await supabase.functions.invoke("optimize-for-instagram", {
         body: {
           comboId: combo.id,
           imageUrl: combo.combo_url,
-          templateData,
         },
       });
 
       if (error) throw error;
 
-      setInstagramUrl(data.instagram_optimized_url);
+      setPreparedImageUrl(data.instagram_optimized_url);
+      setShowTextEditor(true);
       toast({
-        title: "Foto Instagram criada!",
-        description: "Sua foto personalizada está pronta para download.",
+        title: "Imagem preparada!",
+        description: "Agora personalize os textos da sua foto.",
       });
     } catch (error: any) {
       toast({
-        title: "Erro ao criar foto Instagram",
+        title: "Erro ao preparar imagem",
         description: error.message,
         variant: "destructive",
       });
     } finally {
-      setIsOptimizingForInstagram(false);
+      setIsPreparingImage(false);
     }
+  };
+
+  const handleTextEditorExport = async (dataUrl: string) => {
+    // Convert data URL to blob and download
+    const link = document.createElement("a");
+    link.href = dataUrl;
+    link.download = `${combo.combo_name || "combo"}-instagram.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({
+      title: "Imagem baixada!",
+      description: "Sua foto Instagram está pronta para postar.",
+    });
   };
 
   const copyCaption = (caption: string, index: number) => {
@@ -167,55 +183,25 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
 
       {userPlan === "unlimited" && (
         <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pb-4">
-            {/* Template Form */}
-            <div className="space-y-3">
-              <h3 className="text-sm sm:text-base font-semibold sticky top-0 bg-background py-2 z-10">Personalizar Foto Instagram</h3>
-              <InstagramTemplateForm
-                onGenerate={optimizeForInstagram}
-                isGenerating={isOptimizingForInstagram}
-                dishName={combo.combo_name}
-                photoUrl={combo.combo_url}
+          {showTextEditor && preparedImageUrl ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm sm:text-base font-semibold">Editor de Texto Instagram</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowTextEditor(false)}
+                >
+                  ← Voltar
+                </Button>
+              </div>
+              <InstagramTextEditor
+                imageUrl={preparedImageUrl}
+                initialDishName={combo.combo_name}
+                onExport={handleTextEditorExport}
               />
-            </div>
-
-            {/* Preview and Download */}
-            <div className="space-y-3 lg:sticky lg:top-0 lg:self-start">
-              <h3 className="text-sm sm:text-base font-semibold">Preview</h3>
-              {instagramUrl ? (
-                <div className="space-y-3">
-                  <div className="aspect-square rounded-lg overflow-hidden border">
-                    <img
-                      src={instagramUrl}
-                      alt="Instagram Preview"
-                      className="w-full h-full object-cover bg-muted"
-                    />
-                  </div>
-                  <Button
-                    onClick={() =>
-                      onDownload(
-                        instagramUrl,
-                        `${combo.combo_name || "combo"}-instagram.jpg`
-                      )
-                    }
-                    className="w-full"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Baixar Foto Instagram
-                  </Button>
-                </div>
-              ) : (
-                <div className="aspect-square rounded-lg border-2 border-dashed border-muted-foreground/25 flex items-center justify-center bg-muted/20">
-                  <div className="text-center space-y-2 px-4">
-                    <Sparkles className="h-8 w-8 mx-auto text-muted-foreground/50" />
-                    <p className="text-xs text-muted-foreground">
-                      Preencha o formulário e clique em "Gerar Foto Instagram"
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Captions Section */}
+              
+              {/* Captions Section below editor */}
               <div className="space-y-2 pt-4 border-t">
                 <div className="flex items-center justify-between">
                   <h4 className="text-sm font-semibold">Legendas IA</h4>
@@ -233,7 +219,7 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
                 </div>
 
                 {captions.length > 0 ? (
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {captions.map((caption, index) => (
                       <div
                         key={index}
@@ -264,7 +250,41 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
                 )}
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-12 space-y-6">
+              <div className="text-center space-y-2">
+                <div className="w-20 h-20 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                  <Sparkles className="h-10 w-10 text-primary" />
+                </div>
+                <h3 className="text-lg font-semibold">Criar Post Instagram</h3>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  A IA vai preparar seu combo no formato 1080×1080px, depois você adiciona textos com tipografia, cores e posição personalizadas.
+                </p>
+              </div>
+              
+              <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">1</span>
+                  <span>IA otimiza a imagem</span>
+                </div>
+                <ArrowRight className="h-4 w-4 rotate-90" />
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>
+                  <span>Você adiciona os textos (100% precisos)</span>
+                </div>
+              </div>
+
+              <Button
+                size="lg"
+                onClick={prepareImageForInstagram}
+                disabled={isPreparingImage}
+                className="min-w-[200px]"
+              >
+                <Sparkles className="h-4 w-4 mr-2" />
+                {isPreparingImage ? "Preparando..." : "Começar"}
+              </Button>
+            </div>
+          )}
         </TabsContent>
       )}
     </Tabs>

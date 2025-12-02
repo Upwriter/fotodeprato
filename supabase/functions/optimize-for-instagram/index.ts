@@ -20,140 +20,21 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-// Build template-specific prompt based on user customization
+// Build template-specific prompt - NOW WITHOUT TEXT (text added via Canvas on frontend)
 function buildTemplatePrompt(templateData: any): string {
-  if (!templateData) {
-    return "Redimensione esta imagem para o formato quadrado 1080x1080px perfeito para o Instagram. Mantenha a comida centralizada e preserve toda a qualidade visual. Se necessário, adicione um fundo desfocado suave nas laterais para preencher o quadrado sem distorcer a imagem.";
-  }
+  // Simple resize without any text - text will be added programmatically via Canvas
+  return `Redimensione e otimize esta imagem de comida para o formato quadrado perfeito do Instagram (1080x1080px).
 
-  const { template, dishName, normalPrice, promoPrice, customText, logo, logoPosition, logoSize, logoRotation, logoOpacity, logoRounded } = templateData;
+INSTRUÇÕES CRÍTICAS:
+1. Mantenha a comida EXATAMENTE como está na foto original - NÃO adicione, remova ou modifique ingredientes
+2. Centralize a comida na composição
+3. Se necessário, adicione um fundo desfocado suave ou estenda o fundo existente nas laterais para preencher o formato quadrado
+4. Preserve toda a qualidade visual e cores vibrantes
+5. Melhore sutilmente a iluminação e saturação se necessário
+6. NÃO ADICIONE NENHUM TEXTO, LOGO, PREÇO OU ELEMENTO GRÁFICO - a imagem deve conter APENAS a comida
+7. Resolução de saída: 1080x1080px
 
-  let basePrompt = `Crie uma imagem PROFISSIONAL para Instagram (1080x1080px) da comida mostrada na foto.
-
-IMPORTANTE: Mantenha a comida EXATAMENTE como está na foto original. Não adicione, remova ou modifique ingredientes.
-
-`;
-
-  // Template-specific styling
-  switch (template) {
-    case "minimalist":
-      basePrompt += `ESTILO MINIMALISTA:
-- Design clean e elegante com muito espaço em branco
-- Tipografia moderna e sóbria (sans-serif fina)
-- Cores neutras suaves (branco, cinza claro, bege)
-- Layout simétrico e equilibrado
-- Sombras sutis e discretas
-`;
-      break;
-
-    case "promotion":
-      basePrompt += `ESTILO PROMOÇÃO:
-- Design vibrante e chamativo para destacar ofertas
-- Tipografia bold e impactante
-- Cores quentes e energéticas (vermelho, laranja, amarelo)
-- Elementos visuais de destaque (badges, estrelas, setas)
-- Contraste alto para chamar atenção
-`;
-      break;
-
-    case "menu":
-      basePrompt += `ESTILO MENU/CARDÁPIO:
-- Design clássico e convidativo de restaurante
-- Tipografia elegante com serifa
-- Cores terrosas e acolhedoras (marrom, verde oliva, dourado)
-- Layout organizado como um item de cardápio
-- Elementos decorativos sutis (linhas, ornamentos)
-`;
-      break;
-
-    case "premium":
-      basePrompt += `ESTILO PREMIUM:
-- Design sofisticado e luxuoso
-- Tipografia refinada (serif elegante ou sans moderna)
-- Paleta de cores ricas (preto, dourado, vinho, verde escuro)
-- Acabamentos premium (gradientes sutis, texturas nobres)
-- Composição assimétrica e artística
-`;
-      break;
-  }
-
-  // Add text elements
-  basePrompt += `\nTEXTOS A INCLUIR NA IMAGEM:
-`;
-
-  if (dishName) {
-    basePrompt += `- Nome do prato: "${dishName}" (destaque principal, fonte grande)\n`;
-  }
-
-  if (normalPrice && promoPrice) {
-    basePrompt += `- Preço original: "${normalPrice}" (riscado ou menor)\n`;
-    basePrompt += `- Preço promocional: "${promoPrice}" (GRANDE DESTAQUE em vermelho/laranja)\n`;
-  } else if (normalPrice) {
-    basePrompt += `- Preço: "${normalPrice}" (fonte média, legível)\n`;
-  } else if (promoPrice) {
-    basePrompt += `- Preço especial: "${promoPrice}" (DESTAQUE)\n`;
-  }
-
-  if (customText) {
-    basePrompt += `- Texto adicional: "${customText}" (fonte secundária)\n`;
-  }
-
-  // Logo instructions
-  if (logo) {
-    const positionMap: Record<string, string> = {
-      "top-left": "canto superior esquerdo",
-      "top-right": "canto superior direito", 
-      "bottom-left": "canto inferior esquerdo",
-      "bottom-right": "canto inferior direito",
-      "center": "centralizado no topo"
-    };
-
-    const sizeMap: Record<string, string> = {
-      "small": "8-10% da largura total da imagem (discreto)",
-      "medium": "12-15% da largura total da imagem (padrão)",
-      "large": "18-22% da largura total da imagem (destacado)"
-    };
-    
-    basePrompt += `\nLOGO:
-- Uma SEGUNDA IMAGEM foi fornecida contendo o logo do restaurante
-- COPIE E COLE esse logo EXATAMENTE como está na segunda imagem
-- Posicione o logo no ${positionMap[logoPosition] || "canto superior esquerdo"}
-- Tamanho do logo: ${sizeMap[logoSize] || sizeMap["medium"]}`;
-
-    // Add rotation instruction
-    if (logoRotation && logoRotation !== "0") {
-      basePrompt += `\n- Rotacione o logo ${logoRotation}° (graus)`;
-    }
-
-    // Add opacity instruction
-    if (logoOpacity && logoOpacity !== "100") {
-      basePrompt += `\n- Aplique opacidade de ${logoOpacity}% ao logo`;
-    }
-
-    // Add rounded corners instruction
-    if (logoRounded) {
-      basePrompt += `\n- Aplique bordas completamente arredondadas (formato circular) ao logo`;
-    } else {
-      basePrompt += `\n- Mantenha bordas sutilmente arredondadas no logo`;
-    }
-
-    basePrompt += `
-- Mantenha o logo em ALTA QUALIDADE e proporções originais
-- O logo deve ser nítido e claramente visível
-`;
-  }
-
-  basePrompt += `\nREQUISITOS TÉCNICOS:
-- Formato: 1080x1080px quadrado perfeito
-- Resolução alta para Instagram
-- Composição equilibrada com a comida como protagonista
-- Todos os textos legíveis em dispositivos móveis
-- Estilo visual consistente com o template escolhido
-- Foto da comida centralizada e em destaque
-
-CRÍTICO: NÃO ALTERE A COMIDA! Apenas adicione os elementos gráficos ao redor/sobre a foto.`;
-
-  return basePrompt;
+A imagem final deve ser uma foto limpa e profissional da comida, pronta para receber overlays de texto posteriormente.`;
 }
 
 serve(async (req) => {
