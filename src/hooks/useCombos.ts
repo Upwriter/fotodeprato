@@ -117,6 +117,56 @@ export const useCombos = () => {
     },
   });
 
+  const retryComboMutation = useMutation({
+    mutationFn: async (comboId: string) => {
+      if (!user) throw new Error("User not authenticated");
+
+      // Get combo details
+      const { data: combo, error: fetchError } = await supabase
+        .from("combo_photos")
+        .select("*")
+        .eq("id", comboId)
+        .single();
+
+      if (fetchError) throw fetchError;
+      if (!combo) throw new Error("Combo not found");
+
+      // Update status to processing
+      const { error: updateError } = await supabase
+        .from("combo_photos")
+        .update({ 
+          status: "processing",
+          processing_error: null 
+        })
+        .eq("id", comboId);
+
+      if (updateError) throw updateError;
+
+      // Trigger combo creation again with existing data
+      const { error: functionError } = await supabase.functions.invoke("create-combo-photo", {
+        body: { 
+          photoIds: combo.source_photo_ids,
+          comboName: combo.combo_name || "Combo",
+          retryComboId: comboId // Pass the existing combo ID to update
+        },
+      });
+
+      if (functionError) throw functionError;
+
+      return combo;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["combos"] });
+      toast.success("Recriando combo", {
+        description: "Aguarde enquanto processamos novamente sua composição",
+      });
+    },
+    onError: (error: Error) => {
+      console.error("Error retrying combo:", error);
+      toast.error("Erro ao reprocessar combo");
+    },
+  });
+
   return {
     combos: combosQuery.data || [],
     isLoading: combosQuery.isLoading,
@@ -124,5 +174,7 @@ export const useCombos = () => {
     isCreating: createComboMutation.isPending,
     deleteCombo: deleteComboMutation.mutateAsync,
     isDeleting: deleteComboMutation.isPending,
+    retryCombo: retryComboMutation.mutateAsync,
+    isRetrying: retryComboMutation.isPending,
   };
 };

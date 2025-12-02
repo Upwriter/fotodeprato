@@ -28,8 +28,8 @@ const PLAN_LIMITS: Record<string, number> = {
 const Dashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: profile, isLoading: profileLoading } = useProfile();
-  const { photos, isLoading: photosLoading, uploadPhoto, uploadPhotoAsync, isUploading, deletePhoto, isDeleting } = usePhotos();
-  const { combos, createCombo, isCreating, deleteCombo, isDeleting: isDeletingCombo } = useCombos();
+  const { photos, isLoading: photosLoading, uploadPhoto, uploadPhotoAsync, isUploading, deletePhoto, isDeleting, retryPhoto, isRetrying } = usePhotos();
+  const { combos, createCombo, isCreating, deleteCombo, isDeleting: isDeletingCombo, retryCombo, isRetrying: isRetryingCombo } = useCombos();
   usePhotoNotifications();
 
   useEffect(() => {
@@ -119,6 +119,8 @@ const Dashboard = () => {
                 photos={photos}
                 onDelete={deletePhoto}
                 isDeleting={isDeleting}
+                onRetry={retryPhoto}
+                isRetrying={isRetrying}
                 userPlan={profile.plan}
               />
             </div>
@@ -146,6 +148,8 @@ const Dashboard = () => {
                 combos={combos}
                 onDelete={deleteCombo}
                 isDeleting={isDeletingCombo}
+                onRetry={retryCombo}
+                isRetrying={isRetryingCombo}
               />
             </div>
           )}
