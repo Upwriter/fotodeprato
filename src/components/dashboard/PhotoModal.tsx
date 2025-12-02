@@ -11,11 +11,12 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Download, Sparkles, Copy, Check, ArrowRight } from "lucide-react";
+import { Download, Sparkles, Copy, Check, Loader } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { InstagramTemplateForm, InstagramTemplateData } from "./InstagramTemplateForm";
 import { InstagramTextEditor } from "./InstagramTextEditor";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -41,11 +42,13 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
   const { toast } = useToast();
   const isMobile = useIsMobile();
   const [isGeneratingCaptions, setIsGeneratingCaptions] = useState(false);
-  const [isPreparingImage, setIsPreparingImage] = useState(false);
   const [captions, setCaptions] = useState<string[]>(photo.instagram_captions || []);
-  const [preparedImageUrl, setPreparedImageUrl] = useState<string | null>(null);
-  const [showTextEditor, setShowTextEditor] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  
+  // Instagram 3-step flow state
+  const [instagramStep, setInstagramStep] = useState<"form" | "generating" | "editor">("form");
+  const [templateData, setTemplateData] = useState<InstagramTemplateData | null>(null);
+  const [preparedImageUrl, setPreparedImageUrl] = useState<string | null>(null);
 
   const generateCaptions = async () => {
     setIsGeneratingCaptions(true);
@@ -75,37 +78,41 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
     }
   };
 
-  const prepareImageForInstagram = async () => {
-    setIsPreparingImage(true);
+  const handleTemplateGenerate = async (formData: InstagramTemplateData) => {
+    setTemplateData(formData);
+    setInstagramStep("generating");
+    
     try {
       const { data, error } = await supabase.functions.invoke("optimize-for-instagram", {
         body: {
           photoId: photo.id,
           imageUrl: photo.optimized_url || photo.original_url,
+          templateData: {
+            template: formData.template,
+            // Don't send text data to AI - only template style
+          },
         },
       });
 
       if (error) throw error;
 
       setPreparedImageUrl(data.instagram_optimized_url);
-      setShowTextEditor(true);
+      setInstagramStep("editor");
       toast({
-        title: "Imagem preparada!",
-        description: "Agora personalize os textos da sua foto.",
+        title: "Imagem estilizada!",
+        description: "Agora adicione os textos com precisão.",
       });
     } catch (error: any) {
+      setInstagramStep("form");
       toast({
         title: "Erro ao preparar imagem",
         description: error.message,
         variant: "destructive",
       });
-    } finally {
-      setIsPreparingImage(false);
     }
   };
 
   const handleTextEditorExport = async (dataUrl: string) => {
-    // Convert data URL to blob and download
     const link = document.createElement("a");
     link.href = dataUrl;
     link.download = `${photo.dish_name || "foto"}-instagram.jpg`;
@@ -117,6 +124,11 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
       title: "Imagem baixada!",
       description: "Sua foto Instagram está pronta para postar.",
     });
+  };
+
+  const handleBackToForm = () => {
+    setInstagramStep("form");
+    setPreparedImageUrl(null);
   };
 
   const copyCaption = (caption: string, index: number) => {
@@ -182,71 +194,82 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
 
       <TabsContent value="comparison" className="mt-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-muted-foreground text-center">
-                  Original
-                </p>
-                <div className="aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={photo.original_url}
-                    alt="Original"
-                    className="w-full h-full object-contain bg-muted"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-primary text-center">
-                  Otimizada com IA
-                </p>
-                <div className="aspect-square rounded-lg overflow-hidden">
-                  <img
-                    src={photo.optimized_url}
-                    alt="Otimizada"
-                    className="w-full h-full object-contain bg-muted"
-                  />
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="original" className="mt-4">
-            <div className="aspect-video rounded-lg overflow-hidden">
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-muted-foreground text-center">Original</p>
+            <div className="aspect-square rounded-lg overflow-hidden">
               <img
                 src={photo.original_url}
                 alt="Original"
                 className="w-full h-full object-contain bg-muted"
               />
             </div>
-          </TabsContent>
-
-          <TabsContent value="optimized" className="mt-4">
-            <div className="aspect-video rounded-lg overflow-hidden">
+          </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-primary text-center">Otimizada com IA</p>
+            <div className="aspect-square rounded-lg overflow-hidden">
               <img
                 src={photo.optimized_url}
                 alt="Otimizada"
                 className="w-full h-full object-contain bg-muted"
               />
             </div>
-          </TabsContent>
+          </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="original" className="mt-4">
+        <div className="aspect-video rounded-lg overflow-hidden">
+          <img
+            src={photo.original_url}
+            alt="Original"
+            className="w-full h-full object-contain bg-muted"
+          />
+        </div>
+      </TabsContent>
+
+      <TabsContent value="optimized" className="mt-4">
+        <div className="aspect-video rounded-lg overflow-hidden">
+          <img
+            src={photo.optimized_url}
+            alt="Otimizada"
+            className="w-full h-full object-contain bg-muted"
+          />
+        </div>
+      </TabsContent>
 
       {userPlan === "unlimited" && (
         <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
-          {showTextEditor && preparedImageUrl ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm sm:text-base font-semibold">Editor de Texto Instagram</h3>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowTextEditor(false)}
-                >
-                  ← Voltar
-                </Button>
+          {/* Step 1: Template Form */}
+          {instagramStep === "form" && (
+            <InstagramTemplateForm
+              onGenerate={handleTemplateGenerate}
+              isGenerating={false}
+              dishName={photo.dish_name}
+              photoUrl={photo.optimized_url || undefined}
+            />
+          )}
+
+          {/* Step 2: Generating (AI processing) */}
+          {instagramStep === "generating" && (
+            <div className="flex flex-col items-center justify-center py-16 space-y-4">
+              <Loader className="h-12 w-12 animate-spin text-primary" />
+              <div className="text-center space-y-2">
+                <h3 className="text-lg font-semibold">Aplicando estilo visual...</h3>
+                <p className="text-sm text-muted-foreground">
+                  A IA está gerando sua imagem no estilo "{templateData?.template}"
+                </p>
               </div>
+            </div>
+          )}
+
+          {/* Step 3: Text Editor */}
+          {instagramStep === "editor" && preparedImageUrl && templateData && (
+            <div className="space-y-4">
               <InstagramTextEditor
                 imageUrl={preparedImageUrl}
-                initialDishName={photo.dish_name}
+                initialDishName={templateData.dishName}
                 onExport={handleTextEditorExport}
+                onBack={handleBackToForm}
               />
               
               {/* Captions Section below editor */}
@@ -297,40 +320,6 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
                   </p>
                 )}
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center py-12 space-y-6">
-              <div className="text-center space-y-2">
-                <div className="w-20 h-20 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
-                  <Sparkles className="h-10 w-10 text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold">Criar Post Instagram</h3>
-                <p className="text-sm text-muted-foreground max-w-md">
-                  A IA vai preparar sua foto no formato 1080×1080px, depois você adiciona textos com tipografia, cores e posição personalizadas.
-                </p>
-              </div>
-              
-              <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">1</span>
-                  <span>IA otimiza a imagem</span>
-                </div>
-                <ArrowRight className="h-4 w-4 rotate-90" />
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-bold">2</span>
-                  <span>Você adiciona os textos (100% precisos)</span>
-                </div>
-              </div>
-
-              <Button
-                size="lg"
-                onClick={prepareImageForInstagram}
-                disabled={isPreparingImage}
-                className="min-w-[200px]"
-              >
-                <Sparkles className="h-4 w-4 mr-2" />
-                {isPreparingImage ? "Preparando..." : "Começar"}
-              </Button>
             </div>
           )}
         </TabsContent>
