@@ -9,9 +9,6 @@ verify_jwt = true
 [functions.generate-instagram-captions]
 verify_jwt = true
 
-[functions.optimize-for-instagram]
-verify_jwt = true
-
 [functions.get-subscription-history]
 verify_jwt = true
 
