@@ -197,7 +197,6 @@ export const PhotoModal = ({ photo, isOpen, onClose, onDownload, userPlan }: Pho
           <div className="space-y-4">
             <InstagramTextEditor
               imageUrl={photo.optimized_url!}
-              initialDishName={photo.dish_name}
               onExport={handleTextEditorExport}
             />
             

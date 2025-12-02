@@ -100,8 +100,8 @@ const Planos = () => {
       features: [
         { icon: Check, text: "Tudo do plano Starter" },
         { icon: Sparkles, text: "Mudar o fundo da foto" },
-        { icon: Layers, text: "Criar combos" },
-        { icon: ImagePlus, text: "20 créditos compartilhados" },
+        { icon: Layers, text: "Criar combos de fotos" },
+        { icon: ImagePlus, text: "20 créditos (fotos + combos)" },
       ],
       cta: "Assinar Pro",
       popular: true,
@@ -117,8 +117,8 @@ const Planos = () => {
         { icon: Check, text: "Tudo do plano Pro" },
         { icon: Infinity, text: "Fotos ilimitadas" },
         { icon: Layers, text: "Combos ilimitados" },
-        { icon: Instagram, text: "Foto para Instagram" },
-        { icon: Sparkles, text: "Legenda pronta" },
+        { icon: Instagram, text: "Adicionar logo nas fotos" },
+        { icon: Sparkles, text: "Legendas com IA para SEO" },
       ],
       cta: "Assinar Ilimitado",
       popular: false,
@@ -148,7 +148,7 @@ const Planos = () => {
     },
     {
       question: "Como funciona a função de foto para Instagram?",
-      answer: "No plano Ilimitado, além da foto do cardápio, geramos automaticamente uma versão otimizada para Instagram com legendas prontas para você postar imediatamente nas suas redes sociais.",
+      answer: "No plano Ilimitado, você pode adicionar o logo do seu restaurante nas fotos otimizadas (escolhendo tamanho e posição) e gerar legendas criativas otimizadas para SEO do Instagram automaticamente com IA.",
     },
   ];
 

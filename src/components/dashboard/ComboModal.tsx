@@ -153,7 +153,6 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
           <div className="space-y-4">
             <InstagramTextEditor
               imageUrl={combo.combo_url!}
-              initialDishName={combo.combo_name}
               onExport={handleTextEditorExport}
             />
             
