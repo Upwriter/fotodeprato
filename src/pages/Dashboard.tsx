@@ -72,11 +72,11 @@ const Dashboard = () => {
     <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="max-w-7xl mx-auto space-y-8">
+      <main className="flex-1 container mx-auto px-4 py-6 sm:py-8">
+        <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
           <div>
-            <h1 className="text-4xl font-bold text-foreground mb-2">Meu Dashboard</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">Meu Dashboard</h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
               Gerencie suas fotos e acompanhe seu uso mensal
             </p>
           </div>
@@ -94,7 +94,7 @@ const Dashboard = () => {
             referralsMade={profile.referrals_made}
           />
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
             {profile.plan === "free" && (
               <ReferralCard
                 referralCode={profile.referral_code}
