@@ -73,41 +73,36 @@ const Dashboard = () => {
       <Header />
       
       <main className="flex-1 container mx-auto px-4 py-6 sm:py-8">
-        <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
-          <div>
+        <div className="max-w-7xl mx-auto flex flex-col gap-6 sm:gap-8">
+          {/* Header - order-0 */}
+          <div className="order-0">
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2">Meu Dashboard</h1>
             <p className="text-sm sm:text-base text-muted-foreground">
               Gerencie suas fotos e acompanhe seu uso mensal
             </p>
           </div>
 
-          <ProfileCard
-            restaurantName={profile.restaurant_name}
-            cuisineType={profile.cuisine_type}
-            avatarUrl={profile.avatar_url}
-          />
-
-          <StatsCards
-            plan={profile.plan}
-            photosUsed={profile.photos_used_this_month}
-            planRenewDate={profile.plan_renew_date}
-            referralsMade={profile.referrals_made}
-          />
-
-          <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-            {profile.plan === "free" && (
-              <ReferralCard
-                referralCode={profile.referral_code}
-                referralsMade={profile.referrals_made}
-              />
-            )}
-            
-            {profile.plan !== "unlimited" && (
-              <MonthlyResetInfo planRenewDate={profile.plan_renew_date} />
-            )}
+          {/* Profile - order-1 */}
+          <div className="order-1">
+            <ProfileCard
+              restaurantName={profile.restaurant_name}
+              cuisineType={profile.cuisine_type}
+              avatarUrl={profile.avatar_url}
+            />
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
+          {/* Stats - order-2 */}
+          <div className="order-2">
+            <StatsCards
+              plan={profile.plan}
+              photosUsed={profile.photos_used_this_month}
+              planRenewDate={profile.plan_renew_date}
+              referralsMade={profile.referrals_made}
+            />
+          </div>
+
+          {/* Photo Upload & Gallery - order-3 on mobile, order-4 on desktop */}
+          <div className="order-3 lg:order-4 grid gap-8 lg:grid-cols-2">
             <PhotoUpload
               onUpload={uploadPhoto}
               isUploading={isUploading}
@@ -126,8 +121,9 @@ const Dashboard = () => {
             </div>
           </div>
 
+          {/* Combos - order-4 on mobile, order-5 on desktop */}
           {(profile.plan === "pro" || profile.plan === "unlimited") && (
-            <div className="space-y-8">
+            <div className="order-4 lg:order-5 space-y-8">
               <div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">Criar Combos</h2>
                 <p className="text-muted-foreground">
@@ -154,6 +150,20 @@ const Dashboard = () => {
               />
             </div>
           )}
+
+          {/* Referral & Reset Info - order-5 on mobile (last), order-3 on desktop (before photos) */}
+          <div className="order-5 lg:order-3 grid gap-4 grid-cols-1 lg:grid-cols-2">
+            {profile.plan === "free" && (
+              <ReferralCard
+                referralCode={profile.referral_code}
+                referralsMade={profile.referrals_made}
+              />
+            )}
+            
+            {profile.plan !== "unlimited" && (
+              <MonthlyResetInfo planRenewDate={profile.plan_renew_date} />
+            )}
+          </div>
         </div>
       </main>
 
