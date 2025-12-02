@@ -25,73 +25,89 @@ function buildTemplatePrompt(templateData: any): string {
   const template = templateData?.template || "minimalist";
   
   // Base instruction - NO TEXT, only visual styling
-  let prompt = `Transforme esta foto de comida em uma imagem estilizada para Instagram (1080x1080px).
+  let prompt = `TAREFA: Transformar esta foto de comida aplicando o estilo visual "${template.toUpperCase()}" para Instagram (1080x1080px).
 
-REGRAS CRÍTICAS ABSOLUTAS:
-- NÃO ADICIONE NENHUM TEXTO, NÚMERO, PREÇO, LETRA OU PALAVRA
-- NÃO ADICIONE LOGO OU MARCA D'ÁGUA
-- NÃO ESCREVA NADA NA IMAGEM - ZERO TEXTO
-- Mantenha a comida EXATAMENTE como está (não modifique ingredientes)
-- A imagem deve ter APENAS elementos visuais decorativos, NUNCA texto
+## REGRAS ABSOLUTAS E INVIOLÁVEIS:
+1. ZERO TEXTO - Não adicione NENHUM texto, número, preço, letra, palavra ou caractere
+2. ZERO LOGOS - Não adicione nenhuma logo ou marca d'água
+3. PRESERVE A COMIDA - Não modifique, adicione ou remova ingredientes
+4. APENAS ESTILIZAÇÃO VISUAL - Aplique SOMENTE o estilo visual do template
 
 `;
 
-  // Template-specific visual styling
+  // Template-specific visual styling with EMPHATIC instructions
   switch (template) {
     case "promotion":
-      prompt += `
-ESTILO PROMOÇÃO - Visual impactante para ofertas:
-- Adicione elementos visuais de PROMOÇÃO: chamas sutis, explosões de cor nas bordas, estrelas, raios de luz
-- Use cores vibrantes: vermelho, amarelo, laranja como acentos e bordas
-- Crie sensação de urgência e energia com elementos gráficos decorativos
-- Adicione badges visuais decorativos (SEM TEXTO): selos coloridos, estrelas, fitas
-- Background com gradientes quentes e dinâmicos (vermelho/laranja)
-- Estilo "fast food promocional" com energia e vibração
-- Bordas podem ter efeitos de fogo ou brilho`;
+      prompt += `## ESTILO PROMOÇÃO - VOCÊ DEVE OBRIGATORIAMENTE APLICAR TODOS ESTES ELEMENTOS:
+
+ELEMENTOS VISUAIS OBRIGATÓRIOS (faça TODOS):
+✅ BORDAS VIBRANTES - Adicione bordas grossas em vermelho (#FF0000), amarelo (#FFD700) ou laranja (#FF6600)
+✅ EFEITOS DE LUZ - Raios de luz, brilhos intensos, explosões de cor saindo das bordas
+✅ GRADIENTE DE FUNDO QUENTE - Aplique gradiente vermelho→laranja→amarelo atrás ou ao redor da comida
+✅ ELEMENTOS DECORATIVOS - Estrelas, faíscas, chamas sutis, badges coloridos (SEM TEXTO)
+✅ ENERGIA VISUAL - A imagem DEVE gritar "PROMOÇÃO" e "OFERTA" visualmente
+✅ CONTRASTE ALTO - Cores saturadas e vibrantes ao máximo
+
+REFERÊNCIA VISUAL: Pense em anúncios de fast food em promoção, banners de Black Friday, ofertas relâmpago.
+A imagem final deve ter impacto visual IMEDIATO como uma promoção real.`;
       break;
       
     case "premium":
-      prompt += `
-ESTILO PREMIUM - Visual sofisticado e luxuoso:
-- Elementos decorativos elegantes: bordas douradas, molduras refinadas ornamentais
-- Paleta de cores: preto, dourado, bordô, tons escuros sofisticados
-- Iluminação dramática e atmosférica com brilhos dourados
-- Texturas refinadas de fundo: mármore escuro, madeira nobre, veludo
-- Detalhes sutis de luxo: reflexos dourados, partículas brilhantes
-- Estilo "restaurante fine dining" com elegância máxima
-- Moldura ou borda decorativa em estilo art déco ou clássico`;
+      prompt += `## ESTILO PREMIUM - VOCÊ DEVE OBRIGATORIAMENTE APLICAR TODOS ESTES ELEMENTOS:
+
+ELEMENTOS VISUAIS OBRIGATÓRIOS (faça TODOS):
+✅ MOLDURA DOURADA - Adicione uma moldura elegante em dourado (#D4AF37) ou bronze
+✅ FUNDO ESCURO SOFISTICADO - Preto, bordô escuro, ou azul noturno profundo
+✅ DETALHES EM OURO - Filetes dourados, cantos ornamentados, arabescos sutis
+✅ ILUMINAÇÃO DRAMÁTICA - Luz focada na comida com sombras profundas e elegantes
+✅ TEXTURA DE LUXO - Mármore escuro, veludo, ou madeira nobre como elementos de fundo
+✅ PARTÍCULAS BRILHANTES - Adicione sutis partículas douradas/luminosas flutuando
+
+REFERÊNCIA VISUAL: Pense em restaurantes Michelin, cardápios de fine dining, propagandas de whisky premium.
+A imagem final deve transmitir LUXO, SOFISTICAÇÃO e EXCLUSIVIDADE.`;
       break;
       
     case "menu":
-      prompt += `
-ESTILO MENU - Visual de cardápio profissional:
-- Layout com moldura ou borda decorativa estilo cardápio
-- Cores terrosas e naturais: marrom, bege, verde oliva, creme
-- Elementos rústicos: textura de papel craft, madeira natural, elementos vintage
-- Fundo com overlay suave na parte inferior (área escurecida para futuros textos)
-- Estilo "cardápio de restaurante italiano/bistrô" com charme rústico
-- Decorações como folhas, especiarias, ou utensílios ilustrados nas bordas`;
+      prompt += `## ESTILO MENU/CARDÁPIO - VOCÊ DEVE OBRIGATORIAMENTE APLICAR TODOS ESTES ELEMENTOS:
+
+ELEMENTOS VISUAIS OBRIGATÓRIOS (faça TODOS):
+✅ MOLDURA RÚSTICA - Borda em estilo papel craft, pergaminho ou madeira natural
+✅ CORES TERROSAS - Tons de marrom (#8B4513), bege (#F5DEB3), verde oliva (#808000), creme
+✅ TEXTURA DE PAPEL - Aplique textura de papel envelhecido ou craft no fundo/bordas
+✅ ELEMENTOS VINTAGE - Ilustrações sutis de talheres, especiarias, folhas nas bordas
+✅ ÁREA PARA TEXTO - Deixe espaço claro na parte inferior (overlay escurecido suave)
+✅ ATMOSFERA ACOLHEDORA - Iluminação quente como luz de vela ou ambiente de bistrô
+
+REFERÊNCIA VISUAL: Pense em cardápios de restaurantes italianos, bistrôs franceses, cafeterias artesanais.
+A imagem final deve parecer uma PÁGINA DE CARDÁPIO elegante e convidativa.`;
       break;
       
     case "minimalist":
     default:
-      prompt += `
-ESTILO MINIMALISTA - Visual clean e moderno:
-- Composição limpa e moderna sem elementos decorativos extras
-- Fundo neutro, levemente desfocado ou em tons neutros
-- Iluminação suave, natural e uniforme
-- Cores neutras com a comida como protagonista absoluta
-- Sem bordas ou com borda muito sutil e clean
-- Estilo "food photography moderna" de revista
-- Apenas ajustes de cor, luz e enquadramento`;
+      prompt += `## ESTILO MINIMALISTA - VOCÊ DEVE OBRIGATORIAMENTE APLICAR TODOS ESTES ELEMENTOS:
+
+ELEMENTOS VISUAIS OBRIGATÓRIOS (faça TODOS):
+✅ FUNDO LIMPO - Branco, cinza claro (#F5F5F5), ou bege neutro sem distrações
+✅ ZERO DECORAÇÕES - NÃO adicione bordas, molduras, elementos gráficos ou decorativos
+✅ ILUMINAÇÃO SUAVE - Luz natural, uniforme, sem sombras dramáticas
+✅ COMPOSIÇÃO CLEAN - A comida é o ÚNICO protagonista, nada mais
+✅ CORES NEUTRAS - Apenas ajustes sutis de cor e contraste
+✅ ASPECTO DE REVISTA - Estilo editorial de food photography moderna
+
+REFERÊNCIA VISUAL: Pense em fotos de revistas como Bon Appétit, food blogs minimalistas, feeds clean do Instagram.
+A imagem final deve ser ELEGANTE NA SIMPLICIDADE, sem nenhum elemento extra.`;
       break;
   }
 
   prompt += `
 
-IMPORTANTE: O resultado deve ser uma imagem 1080x1080px com o estilo visual do template "${template}" aplicado.
-A imagem deve estar PRONTA para receber textos sobrepostos posteriormente (via código, não IA).
-LEMBRE-SE: ABSOLUTAMENTE NENHUM TEXTO, NÚMERO OU LETRA NA IMAGEM.`;
+## RESULTADO ESPERADO:
+- Formato: 1080x1080px (quadrado perfeito para Instagram)
+- Estilo: ${template.toUpperCase()} conforme instruções acima
+- A comida deve continuar apetitosa e autêntica
+- A imagem estará PRONTA para receber textos via código (não via IA)
+
+LEMBRETE FINAL: ABSOLUTAMENTE NENHUM TEXTO, NÚMERO OU LETRA NA IMAGEM GERADA.`;
 
   return prompt;
 }

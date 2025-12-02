@@ -118,10 +118,10 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
   };
 
   const templates = [
-    { value: "minimalist", label: "Minimalista", description: "Clean e elegante" },
-    { value: "promotion", label: "Promoção", description: "Destaque de ofertas" },
-    { value: "menu", label: "Menu", description: "Estilo cardápio" },
-    { value: "premium", label: "Premium", description: "Sofisticado e luxuoso" },
+    { value: "minimalist", label: "Minimalista", description: "Clean e elegante", color: "bg-gray-100 text-gray-800" },
+    { value: "promotion", label: "Promoção", description: "Destaque de ofertas", color: "bg-red-500 text-white" },
+    { value: "menu", label: "Menu", description: "Estilo cardápio", color: "bg-amber-700 text-white" },
+    { value: "premium", label: "Premium", description: "Sofisticado e luxuoso", color: "bg-yellow-600 text-black" },
   ];
 
   const logoPositions = [
@@ -250,9 +250,31 @@ export const InstagramTemplateForm = ({ onGenerate, isGenerating, dishName, phot
               )}
             </div>
           )}
+
+          {/* Template Style Indicator */}
+          <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-2">
+            {/* Current template badge */}
+            <div className={`px-2 py-1 rounded-md text-xs font-bold shadow-lg ${templates.find(t => t.value === formData.template)?.color || 'bg-muted'}`}>
+              Estilo: {templates.find(t => t.value === formData.template)?.label}
+            </div>
+            
+            {/* Template example thumbnail */}
+            <div className="w-14 h-14 rounded-md border-2 border-white shadow-lg overflow-hidden">
+              <img 
+                src={templateExamples.find(t => t.value === formData.template)?.image}
+                alt="Exemplo do estilo"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+
+          {/* Template description overlay */}
+          <div className="absolute top-20 right-2 max-w-[120px] bg-black/70 backdrop-blur-sm text-white px-2 py-1 rounded text-[10px] leading-tight">
+            A IA aplicará o estilo <span className="font-bold">{templates.find(t => t.value === formData.template)?.label}</span> na foto
+          </div>
         </div>
         <p className="text-xs text-muted-foreground text-center">
-          Preview aproximado • Resultado final pode variar
+          Preview aproximado • A IA aplicará o estilo visual selecionado
         </p>
       </div>
 
