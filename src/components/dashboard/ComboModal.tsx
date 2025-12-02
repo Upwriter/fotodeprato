@@ -11,12 +11,11 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { Download, Sparkles, Copy, Check, Loader } from "lucide-react";
+import { Download, Sparkles, Copy, Check } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { InstagramTemplateForm, InstagramTemplateData } from "./InstagramTemplateForm";
 import { InstagramTextEditor } from "./InstagramTextEditor";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -43,11 +42,6 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
   const [isGeneratingCaptions, setIsGeneratingCaptions] = useState(false);
   const [captions, setCaptions] = useState<string[]>(combo.instagram_captions || []);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  
-  // Instagram 3-step flow state
-  const [instagramStep, setInstagramStep] = useState<"form" | "generating" | "editor">("form");
-  const [templateData, setTemplateData] = useState<InstagramTemplateData | null>(null);
-  const [preparedImageUrl, setPreparedImageUrl] = useState<string | null>(null);
 
   const generateCaptions = async () => {
     setIsGeneratingCaptions(true);
@@ -77,40 +71,6 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
     }
   };
 
-  const handleTemplateGenerate = async (formData: InstagramTemplateData) => {
-    setTemplateData(formData);
-    setInstagramStep("generating");
-    
-    try {
-      const { data, error } = await supabase.functions.invoke("optimize-for-instagram", {
-        body: {
-          comboId: combo.id,
-          imageUrl: combo.combo_url,
-          templateData: {
-            template: formData.template,
-            // Don't send text data to AI - only template style
-          },
-        },
-      });
-
-      if (error) throw error;
-
-      setPreparedImageUrl(data.instagram_optimized_url);
-      setInstagramStep("editor");
-      toast({
-        title: "Imagem estilizada!",
-        description: "Agora adicione os textos com precisão.",
-      });
-    } catch (error: any) {
-      setInstagramStep("form");
-      toast({
-        title: "Erro ao preparar imagem",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
-
   const handleTextEditorExport = async (dataUrl: string) => {
     const link = document.createElement("a");
     link.href = dataUrl;
@@ -123,11 +83,6 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
       title: "Imagem baixada!",
       description: "Sua foto Instagram está pronta para postar.",
     });
-  };
-
-  const handleBackToForm = () => {
-    setInstagramStep("form");
-    setPreparedImageUrl(null);
   };
 
   const copyCaption = (caption: string, index: number) => {
@@ -195,89 +150,62 @@ export const ComboModal = ({ combo, isOpen, onClose, onDownload, userPlan }: Com
 
       {userPlan === "unlimited" && (
         <TabsContent value="instagram" className="mt-4 overflow-y-auto flex-1">
-          {/* Step 1: Template Form */}
-          {instagramStep === "form" && (
-            <InstagramTemplateForm
-              onGenerate={handleTemplateGenerate}
-              isGenerating={false}
-              dishName={combo.combo_name}
-              photoUrl={combo.combo_url || undefined}
+          <div className="space-y-4">
+            <InstagramTextEditor
+              imageUrl={combo.combo_url!}
+              initialDishName={combo.combo_name}
+              onExport={handleTextEditorExport}
             />
-          )}
-
-          {/* Step 2: Generating (AI processing) */}
-          {instagramStep === "generating" && (
-            <div className="flex flex-col items-center justify-center py-16 space-y-4">
-              <Loader className="h-12 w-12 animate-spin text-primary" />
-              <div className="text-center space-y-2">
-                <h3 className="text-lg font-semibold">Aplicando estilo visual...</h3>
-                <p className="text-sm text-muted-foreground">
-                  A IA está gerando sua imagem no estilo "{templateData?.template}"
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Text Editor */}
-          {instagramStep === "editor" && preparedImageUrl && templateData && (
-            <div className="space-y-4">
-              <InstagramTextEditor
-                imageUrl={preparedImageUrl}
-                initialDishName={templateData.dishName}
-                onExport={handleTextEditorExport}
-                onBack={handleBackToForm}
-              />
-              
-              {/* Captions Section below editor */}
-              <div className="space-y-2 pt-4 border-t">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-sm font-semibold">Legendas IA</h4>
-                  {!captions.length && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={generateCaptions}
-                      disabled={isGeneratingCaptions}
-                    >
-                      <Sparkles className="h-3 w-3 mr-1" />
-                      {isGeneratingCaptions ? "Gerando..." : "Gerar"}
-                    </Button>
-                  )}
-                </div>
-
-                {captions.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {captions.map((caption, index) => (
-                      <div
-                        key={index}
-                        className="p-2 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="flex-1 whitespace-pre-wrap text-xs">{caption}</p>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => copyCaption(caption, index)}
-                            className="flex-shrink-0 h-6 w-6 p-0"
-                          >
-                            {copiedIndex === index ? (
-                              <Check className="h-3 w-3" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-muted-foreground text-center py-3">
-                    Gere legendas criativas para o Instagram
-                  </p>
+            
+            {/* Captions Section below editor */}
+            <div className="space-y-2 pt-4 border-t">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-semibold">Legendas IA</h4>
+                {!captions.length && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={generateCaptions}
+                    disabled={isGeneratingCaptions}
+                  >
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    {isGeneratingCaptions ? "Gerando..." : "Gerar"}
+                  </Button>
                 )}
               </div>
+
+              {captions.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {captions.map((caption, index) => (
+                    <div
+                      key={index}
+                      className="p-2 rounded-lg border bg-card hover:bg-accent/50 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="flex-1 whitespace-pre-wrap text-xs">{caption}</p>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => copyCaption(caption, index)}
+                          className="flex-shrink-0 h-6 w-6 p-0"
+                        >
+                          {copiedIndex === index ? (
+                            <Check className="h-3 w-3" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground text-center py-3">
+                  Gere legendas criativas para o Instagram
+                </p>
+              )}
             </div>
-          )}
+          </div>
         </TabsContent>
       )}
     </Tabs>
